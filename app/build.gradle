@@ -27,7 +27,7 @@ android {
         applicationId "com.gymflow"
         minSdk 26
         targetSdk 35                            // ← actualizado
-        versionCode 2
+        versionCode 4
         versionName "1.1"
 
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
@@ -35,9 +35,8 @@ android {
             useSupportLibrary true
         }
         buildConfigField "String", "SYNC_URL", "\"${syncUrl}\""
-        // App solo en español: no se empaquetan otros idiomas (values-en mostraba textos en inglés
-        // cuando el sistema está en inglés y el contexto no pasa por MainActivity)
-        resourceConfigurations += ["es"]
+        // Español e inglés; MainActivity aplica el idioma elegido (o el del móvil)
+        resourceConfigurations += ["es", "en"]
     }
 
     buildTypes {
