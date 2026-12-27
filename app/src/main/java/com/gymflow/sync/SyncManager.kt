@@ -94,10 +94,10 @@ object SyncManager {
         val url = serverUrl(context).takeIf { it.isNotBlank() } ?: return null
         if (currentUid() != expectedUid) return null
         return HttpSyncApi(url, token = { force ->
-            val user = FirebaseAuth.getInstance().currentUser ?: throw RemoteException(RemoteException.Kind.AUTH, "Sin sesión")
-            if (user.uid != expectedUid) throw RemoteException(RemoteException.Kind.IDENTITY, "La cuenta cambió")
-            val t = user.getIdToken(force).await().token ?: throw RemoteException(RemoteException.Kind.AUTH, "Sin token de Firebase")
-            if (FirebaseAuth.getInstance().currentUser?.uid != expectedUid) throw RemoteException(RemoteException.Kind.IDENTITY, "La cuenta cambió")
+            val user = FirebaseAuth.getInstance().currentUser ?: throw RemoteException(RemoteException.Kind.AUTH, tr("Sin sesión", "Not signed in"))
+            if (user.uid != expectedUid) throw RemoteException(RemoteException.Kind.IDENTITY, tr("La cuenta cambió", "The account changed"))
+            val t = user.getIdToken(force).await().token ?: throw RemoteException(RemoteException.Kind.AUTH, tr("Sin token de Firebase", "No Firebase token"))
+            if (FirebaseAuth.getInstance().currentUser?.uid != expectedUid) throw RemoteException(RemoteException.Kind.IDENTITY, tr("La cuenta cambió", "The account changed"))
             t
         }, allowInsecureLocal = BuildConfig.DEBUG)
     }
@@ -125,11 +125,11 @@ object SyncManager {
     }
 
     fun describe(kind: RemoteException.Kind): String = when (kind) {
-        RemoteException.Kind.NETWORK -> "Sin conexión con el servidor. Se reintentará."
-        RemoteException.Kind.SERVER -> "El servidor no responde correctamente. Se reintentará."
-        RemoteException.Kind.AUTH -> "La sesión ha caducado. Vuelve a iniciar sesión."
-        RemoteException.Kind.IDENTITY -> "La cuenta o el servidor cambiaron durante la operación. No se aplicó nada."
-        RemoteException.Kind.REJECTED -> "El servidor rechazó los datos. Revisa la versión de la app."
+        RemoteException.Kind.NETWORK -> tr("Sin conexión con el servidor. Se reintentará.", "No connection to the server. It will retry.")
+        RemoteException.Kind.SERVER -> tr("El servidor no responde correctamente. Se reintentará.", "The server isn't responding correctly. It will retry.")
+        RemoteException.Kind.AUTH -> tr("La sesión ha caducado. Vuelve a iniciar sesión.", "Your session expired. Sign in again.")
+        RemoteException.Kind.IDENTITY -> tr("La cuenta o el servidor cambiaron durante la operación. No se aplicó nada.", "The account or server changed during the operation. Nothing was applied.")
+        RemoteException.Kind.REJECTED -> tr("El servidor rechazó los datos. Revisa la versión de la app.", "The server rejected the data. Check the app version.")
     }
 
     /** Pide una sincronización en segundo plano en cuanto haya red (se agrupan peticiones seguidas: espera de 5 s que se reinicia). */

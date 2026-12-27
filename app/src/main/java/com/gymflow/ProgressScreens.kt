@@ -35,7 +35,7 @@ import java.util.Locale
 // Piezas comunes de las secciones nuevas
 // ═══════════════════════════════════════════════════════════════════════════════
 
-private val es = Locale("es", "ES")
+private val es: Locale get() = AppLang.locale
 fun fmtKg(v: Double): String = if (v % 1.0 == 0.0) "${v.toLong()} kg" else String.format(es, "%.1f kg", v)
 /** 12.400 kg → "12,4 t"; por debajo de 10 t, en kg (igual que el panel). */
 fun fmtVolume(kg: Double): String = if (kg >= 10_000) String.format(es, "%.1f t", kg / 1000) else String.format(es, "%,.0f kg", kg)
@@ -110,9 +110,9 @@ private fun WorkoutRow(w: WorkoutSession, onClick: (() -> Unit)? = null) {
         }
         Spacer(Modifier.width(12.dp))
         Column(Modifier.weight(1f)) {
-            Text(w.name.ifBlank { "Entreno" }, color = TextPrimary, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Text(w.name.ifBlank { tr("Entreno", "Workout") }, color = TextPrimary, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis)
             Text(
-                "${fmtVolume(TrainingStats.volume(w))} · ${TrainingStats.workSets(w)} series" +
+                tr("${fmtVolume(TrainingStats.volume(w))} · ${TrainingStats.workSets(w)} series", "${fmtVolume(TrainingStats.volume(w))} · ${TrainingStats.workSets(w)} sets") +
                     (if (w.durationSeconds > 0) " · ${fmtDuration(w.durationSeconds.toLong())}" else ""),
                 color = TextSecondary, fontSize = 13.sp
             )
@@ -139,16 +139,16 @@ fun HomeTab(viewModel: GymFlowViewModel, onContinueWorkout: () -> Unit, onGoTrai
         verticalArrangement = Arrangement.spacedBy(14.dp)
     ) {
         item {
-            Text("Hola 👋", color = TextSecondary, fontSize = 15.sp)
-            Text("¿Entrenamos?", color = TextPrimary, fontSize = 28.sp, fontWeight = FontWeight.Bold, modifier = Modifier.semantics { heading() })
+            Text(tr("Hola 👋", "Hi 👋"), color = TextSecondary, fontSize = 15.sp)
+            Text(tr("¿Entrenamos?", "Shall we train?"), color = TextPrimary, fontSize = 28.sp, fontWeight = FontWeight.Bold, modifier = Modifier.semantics { heading() })
         }
         item {
             if (active != null && viewModel.workoutRecovered) {
                 // Entreno a medias recuperado tras cerrar la app: continuar o descartar
                 AppCard {
-                    Text("Tienes un entreno sin terminar", color = TextPrimary, fontWeight = FontWeight.Bold)
-                    Text("Se ha recuperado «${active.name}» tal como lo dejaste.", color = TextSecondary, fontSize = 13.sp)
-                    TextButton(onClick = { viewModel.discardWorkout() }) { Text("Descartar", color = AccentRed, fontWeight = FontWeight.Bold) }
+                    Text(tr("Tienes un entreno sin terminar", "You have an unfinished workout"), color = TextPrimary, fontWeight = FontWeight.Bold)
+                    Text(tr("Se ha recuperado «${active.name}» tal como lo dejaste.", "“${active.name}” was restored just as you left it."), color = TextSecondary, fontSize = 13.sp)
+                    TextButton(onClick = { viewModel.discardWorkout() }) { Text(tr("Descartar", "Discard"), color = AccentRed, fontWeight = FontWeight.Bold) }
                 }
                 Spacer(Modifier.height(10.dp))
             }
@@ -159,7 +159,7 @@ fun HomeTab(viewModel: GymFlowViewModel, onContinueWorkout: () -> Unit, onGoTrai
                 ) {
                     Icon(Icons.Default.PlayArrow, null)
                     Spacer(Modifier.width(8.dp))
-                    Text("Continuar «${active.name}» · ${fmtDuration(viewModel.totalSeconds.toLong())}", fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    Text(tr("Continuar «${active.name}» · ${fmtDuration(viewModel.totalSeconds.toLong())}", "Continue “${active.name}” · ${fmtDuration(viewModel.totalSeconds.toLong())}"), fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis)
                 }
             } else {
                 Button(
@@ -168,24 +168,24 @@ fun HomeTab(viewModel: GymFlowViewModel, onContinueWorkout: () -> Unit, onGoTrai
                 ) {
                     Icon(Icons.Default.FitnessCenter, null)
                     Spacer(Modifier.width(8.dp))
-                    Text("Empezar a entrenar", fontWeight = FontWeight.Bold)
+                    Text(tr("Empezar a entrenar", "Start training"), fontWeight = FontWeight.Bold)
                 }
             }
         }
         item {
             val s = TrainingStats.summary(week, TrainingStats.Period.WEEK, now, history)
             Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                StatTile(Icons.Default.CalendarMonth, "Esta semana", "${s.workouts}", if (s.workouts == 1) "entreno" else "entrenos", Modifier.weight(1f))
-                StatTile(Icons.Default.Layers, "Volumen", fmtVolume(s.totalVolumeKg), "${s.workSets} series", Modifier.weight(1f))
+                StatTile(Icons.Default.CalendarMonth, tr("Esta semana", "This week"), "${s.workouts}", if (s.workouts == 1) tr("entreno", "workout") else tr("entrenos", "workouts"), Modifier.weight(1f))
+                StatTile(Icons.Default.Layers, tr("Volumen", "Volume"), fmtVolume(s.totalVolumeKg), tr("${s.workSets} series", "${s.workSets} sets"), Modifier.weight(1f))
             }
         }
         item {
             val last = sorted.firstOrNull()
             if (last == null) {
-                EmptyCard(Icons.Default.FitnessCenter, "Aún no hay entrenos", "Empieza una rutina y aquí verás tu actividad.")
+                EmptyCard(Icons.Default.FitnessCenter, tr("Aún no hay entrenos", "No workouts yet"), tr("Empieza una rutina y aquí verás tu actividad.", "Start a routine and your activity will show up here."))
             } else {
                 AppCard {
-                    Text("Actividad reciente", color = TextPrimary, fontWeight = FontWeight.Bold, fontSize = 16.sp)
+                    Text(tr("Actividad reciente", "Recent activity"), color = TextPrimary, fontWeight = FontWeight.Bold, fontSize = 16.sp)
                     Spacer(Modifier.height(4.dp))
                     sorted.take(4).forEach { WorkoutRow(it) }
                 }
@@ -197,8 +197,8 @@ fun HomeTab(viewModel: GymFlowViewModel, onContinueWorkout: () -> Unit, onGoTrai
                     Icon(Icons.Default.ShowChart, null, tint = AccentCyan)
                     Spacer(Modifier.width(10.dp))
                     Column(Modifier.weight(1f)) {
-                        Text("Ver tu progreso", color = TextPrimary, fontWeight = FontWeight.Bold)
-                        Text("Volumen, récords y grupos musculares", color = TextSecondary, fontSize = 13.sp)
+                        Text(tr("Ver tu progreso", "See your progress"), color = TextPrimary, fontWeight = FontWeight.Bold)
+                        Text(tr("Volumen, récords y grupos musculares", "Volume, records and muscle groups"), color = TextSecondary, fontSize = 13.sp)
                     }
                     Icon(Icons.Default.ChevronRight, null, tint = TextSecondary)
                 }
@@ -235,7 +235,7 @@ fun ProgressTab(viewModel: GymFlowViewModel, onOpenPRBoard: () -> Unit, onExerci
         contentPadding = PaddingValues(horizontal = 20.dp, vertical = 16.dp),
         verticalArrangement = Arrangement.spacedBy(14.dp)
     ) {
-        item { SectionTitle("Progreso") }
+        item { SectionTitle(tr("Progreso", "Progress")) }
         item {
             Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 TrainingStats.Period.entries.forEach { p ->
@@ -251,20 +251,20 @@ fun ProgressTab(viewModel: GymFlowViewModel, onOpenPRBoard: () -> Unit, onExerci
             }
         }
         if (history.isEmpty()) {
-            item { EmptyCard(Icons.Default.ShowChart, "Sin datos todavía", "Cuando registres entrenos verás aquí tu evolución.") }
+            item { EmptyCard(Icons.Default.ShowChart, tr("Sin datos todavía", "No data yet"), tr("Cuando registres entrenos verás aquí tu evolución.", "Once you log workouts you'll see your progress here.")) }
             return@LazyColumn
         }
         item {
             Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                StatTile(Icons.Default.FitnessCenter, "Entrenos", "${summary.workouts}",
-                    summary.perWeek?.let { String.format(es, "%.1f por semana", it) }, Modifier.weight(1f))
-                StatTile(Icons.Default.Layers, "Volumen", fmtVolume(summary.totalVolumeKg), "Peso × reps", Modifier.weight(1f))
+                StatTile(Icons.Default.FitnessCenter, tr("Entrenos", "Workouts"), "${summary.workouts}",
+                    summary.perWeek?.let { String.format(es, tr("%.1f por semana", "%.1f per week"), it) }, Modifier.weight(1f))
+                StatTile(Icons.Default.Layers, tr("Volumen", "Volume"), fmtVolume(summary.totalVolumeKg), tr("Peso × reps", "Weight × reps"), Modifier.weight(1f))
             }
         }
         item {
             Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                StatTile(Icons.Default.Done, "Series efectivas", "${summary.workSets}", "Sin calentamientos", Modifier.weight(1f))
-                StatTile(Icons.Default.Timer, "Duración media",
+                StatTile(Icons.Default.Done, tr("Series efectivas", "Working sets"), "${summary.workSets}", tr("Sin calentamientos", "Warm-ups excluded"), Modifier.weight(1f))
+                StatTile(Icons.Default.Timer, tr("Duración media", "Average length"),
                     if (summary.avgSeconds > 0) fmtDuration(summary.avgSeconds) else "—",
                     if (summary.totalSeconds > 0) "Total ${fmtDuration(summary.totalSeconds)}" else null, Modifier.weight(1f))
             }
@@ -272,8 +272,8 @@ fun ProgressTab(viewModel: GymFlowViewModel, onOpenPRBoard: () -> Unit, onExerci
         item {
             val (monthly, list) = buckets
             AppCard {
-                Text(if (monthly) "Volumen por mes" else "Volumen por semana", color = TextPrimary, fontWeight = FontWeight.Bold, fontSize = 16.sp)
-                Text("Peso × repeticiones de las series efectivas", color = TextSecondary, fontSize = 13.sp)
+                Text(if (monthly) tr("Volumen por mes", "Volume per month") else tr("Volumen por semana", "Volume per week"), color = TextPrimary, fontWeight = FontWeight.Bold, fontSize = 16.sp)
+                Text(tr("Peso × repeticiones de las series efectivas", "Weight × reps of working sets"), color = TextSecondary, fontSize = 13.sp)
                 Spacer(Modifier.height(12.dp))
                 VolumeBars(list.map { it.volumeKg }, list.map {
                     SimpleDateFormat(if (monthly) "MMM" else "d MMM", es).format(it.startMs)
@@ -282,13 +282,13 @@ fun ProgressTab(viewModel: GymFlowViewModel, onOpenPRBoard: () -> Unit, onExerci
         }
         if (byGroup.isNotEmpty()) item {
             AppCard {
-                Text("Series por grupo muscular", color = TextPrimary, fontWeight = FontWeight.Bold, fontSize = 16.sp)
-                Text("Cada serie cuenta una vez, en el grupo principal del ejercicio", color = TextSecondary, fontSize = 13.sp)
+                Text(tr("Series por grupo muscular", "Sets per muscle group"), color = TextPrimary, fontWeight = FontWeight.Bold, fontSize = 16.sp)
+                Text(tr("Cada serie cuenta una vez, en el grupo principal del ejercicio", "Each set counts once, in the exercise's main group"), color = TextSecondary, fontSize = 13.sp)
                 Spacer(Modifier.height(10.dp))
                 val max = byGroup.maxOf { it.second }.coerceAtLeast(1)
                 byGroup.take(10).forEach { (g, n) ->
                     Row(Modifier.fillMaxWidth().padding(vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
-                        Text(g, color = TextPrimary, fontSize = 14.sp, modifier = Modifier.width(110.dp), maxLines = 1, overflow = TextOverflow.Ellipsis)
+                        Text(groupLabel(g), color = TextPrimary, fontSize = 14.sp, modifier = Modifier.width(110.dp), maxLines = 1, overflow = TextOverflow.Ellipsis)
                         Box(Modifier.weight(1f).height(10.dp).background(SurfaceAlt, RoundedCornerShape(5.dp))) {
                             Box(Modifier.fillMaxWidth(n / max.toFloat()).fillMaxHeight().background(AccentTeal, RoundedCornerShape(5.dp)))
                         }
@@ -299,28 +299,28 @@ fun ProgressTab(viewModel: GymFlowViewModel, onOpenPRBoard: () -> Unit, onExerci
         }
         item {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Text("Récords personales", color = TextPrimary, fontWeight = FontWeight.Bold, fontSize = 17.sp, modifier = Modifier.weight(1f).semantics { heading() })
-                TextButton(onClick = onOpenPRBoard) { Text("Ver todos", color = AccentCyan, fontWeight = FontWeight.Bold) }
+                Text(tr("Récords personales", "Personal records"), color = TextPrimary, fontWeight = FontWeight.Bold, fontSize = 17.sp, modifier = Modifier.weight(1f).semantics { heading() })
+                TextButton(onClick = onOpenPRBoard) { Text(tr("Ver todos", "See all"), color = AccentCyan, fontWeight = FontWeight.Bold) }
             }
-            Text("De todo el historial. Peso máximo = lo levantado; 1RM = estimación (Brzycki, series de 1 a 12 reps).",
+            Text(tr("De todo el historial. Peso máximo = lo levantado; 1RM = estimación (Brzycki, series de 1 a 12 reps).", "From your whole history. Max weight = what you lifted; 1RM = estimate (Brzycki, sets of 1 to 12 reps)."),
                 color = TextSecondary, fontSize = 12.sp)
         }
         if (records.isEmpty()) item {
-            EmptyCard(Icons.Default.EmojiEvents, "Sin récords con peso", "Registra series con peso para ver tus marcas.")
+            EmptyCard(Icons.Default.EmojiEvents, tr("Sin récords con peso", "No weighted records"), tr("Registra series con peso para ver tus marcas.", "Log sets with weight to see your bests."))
         }
         items(records.take(8), key = { it.exerciseName }) { r ->
             AppCard(onClick = { onExerciseProgress(r.exerciseName) }) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Column(Modifier.weight(1f)) {
                         Text(ExerciseNamesEs.display(r.exerciseName), color = TextPrimary, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                        Text("${r.sessions} sesiones · máx. ${fmtKg(r.topWeight)} × ${r.topWeightReps} · ${fmtDay(r.topWeightDateMs)}",
+                        Text(tr("${r.sessions} sesiones · máx. ${fmtKg(r.topWeight)} × ${r.topWeightReps} · ${fmtDay(r.topWeightDateMs)}", "${r.sessions} sessions · max ${fmtKg(r.topWeight)} × ${r.topWeightReps} · ${fmtDay(r.topWeightDateMs)}"),
                             color = TextSecondary, fontSize = 13.sp)
                     }
                     Column(horizontalAlignment = Alignment.End) {
                         Text(if (r.bestE1rm > 0) fmtKg(Math.round(r.bestE1rm * 10) / 10.0) else "—", color = AccentCyan, fontWeight = FontWeight.Bold)
-                        Text("1RM est.", color = TextSecondary, fontSize = 11.sp)
+                        Text(tr("1RM est.", "Est. 1RM"), color = TextSecondary, fontSize = 11.sp)
                     }
-                    Icon(Icons.Default.ChevronRight, "Ver progreso", tint = TextSecondary)
+                    Icon(Icons.Default.ChevronRight, tr("Ver progreso", "See progress"), tint = TextSecondary)
                 }
             }
         }
@@ -337,7 +337,7 @@ private fun VolumeBars(values: List<Double>, labels: List<String>) {
     val pal = LocalPalette.current
     val max = (values.maxOrNull() ?: 0.0).coerceAtLeast(1.0)
     val desc = values.zip(labels).joinToString { (v, l) -> "$l: ${fmtVolume(v)}" }
-    Canvas(Modifier.fillMaxWidth().height(140.dp).semantics { contentDescription = "Volumen: $desc" }) {
+    Canvas(Modifier.fillMaxWidth().height(140.dp).semantics { contentDescription = tr("Volumen: $desc", "Volume: $desc") }) {
         val n = values.size.coerceAtLeast(1)
         val slot = size.width / n
         val barW = (slot * 0.6f).coerceAtMost(28.dp.toPx())
@@ -357,5 +357,5 @@ private fun VolumeBars(values: List<Double>, labels: List<String>) {
                 textAlign = when (i) { 0 -> androidx.compose.ui.text.style.TextAlign.Start; 1 -> androidx.compose.ui.text.style.TextAlign.Center; else -> androidx.compose.ui.text.style.TextAlign.End })
         }
     }
-    Text("Máximo: ${fmtVolume(max)}", color = TextSecondary, fontSize = 12.sp)
+    Text(tr("Máximo: ${fmtVolume(max)}", "Max: ${fmtVolume(max)}"), color = TextSecondary, fontSize = 12.sp)
 }

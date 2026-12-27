@@ -40,7 +40,7 @@ class HttpSyncApi(
 ) : RemoteApi {
 
     private val base: String = ServerUrl.validate(baseUrl, allowInsecureLocal).let {
-        require(it.ok && !it.url.isNullOrEmpty()) { "Dirección de servidor no válida: ${it.error}" }
+        require(it.ok && !it.url.isNullOrEmpty()) { tr("Dirección de servidor no válida: ${it.error}", "Invalid server address: ${it.error}") }
         it.url!!
     }
 
@@ -78,7 +78,7 @@ class HttpSyncApi(
             "HTTP ${e.status}",
         )
     } catch (e: IOException) {
-        throw RemoteException(RemoteException.Kind.NETWORK, "Sin conexión con el servidor")
+        throw RemoteException(RemoteException.Kind.NETWORK, tr("Sin conexión con el servidor", "No connection to the server"))
     }
 
     private suspend fun bearer(force: Boolean): String = try {
@@ -86,7 +86,7 @@ class HttpSyncApi(
     } catch (e: kotlinx.coroutines.CancellationException) {
         throw e
     } catch (e: Exception) {
-        throw RemoteException(RemoteException.Kind.AUTH, "Sesión no disponible")
+        throw RemoteException(RemoteException.Kind.AUTH, tr("Sesión no disponible", "Session not available"))
     }
 
     private suspend fun execute(method: String, path: String, body: String?, bearer: String): String =

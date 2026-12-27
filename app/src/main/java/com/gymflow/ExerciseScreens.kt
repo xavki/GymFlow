@@ -76,7 +76,7 @@ fun ExerciseSelectionScreen(
         containerColor = BackgroundDark,
         topBar = {
             TopAppBar(
-                title = { Text("Añadir Ejercicios", color = AccentWhite, fontWeight = FontWeight.Bold) },
+                title = { Text(tr("Añadir Ejercicios", "Add Exercises"), color = AccentWhite, fontWeight = FontWeight.Bold) },
                 navigationIcon = {
                     IconButton(onClick = onBack) {
                         Icon(Icons.Default.Close, null, tint = AccentWhite)
@@ -88,7 +88,7 @@ fun ExerciseSelectionScreen(
                         Icon(Icons.Default.Build, null, tint = AccentCyan)
                     }
                     TextButton(onClick = { onExercisesSelected(selected.toList()) }) {
-                        Text("LISTO", color = AccentCyan, fontWeight = FontWeight.ExtraBold)
+                        Text(tr("LISTO", "DONE"), color = AccentCyan, fontWeight = FontWeight.ExtraBold)
                     }
                 },
                 colors = TopAppBarDefaults.topAppBarColors(containerColor = BackgroundDark)
@@ -104,7 +104,7 @@ fun ExerciseSelectionScreen(
                     OutlinedTextField(
                         value = searchQuery,
                         onValueChange = { searchQuery = it },
-                        placeholder = { Text("Buscar ejercicio...", color = TextSecondary) },
+                        placeholder = { Text(tr("Buscar ejercicio...", "Search exercise..."), color = TextSecondary) },
                         modifier = Modifier.weight(1f),
                         leadingIcon = { Icon(Icons.Default.Search, null, tint = TextSecondary) },
                         trailingIcon = {
@@ -190,7 +190,7 @@ fun ExerciseSelectionScreen(
                                 )
                                 Spacer(Modifier.width(8.dp))
                                 Text(
-                                    "FILTROS",
+                                    tr("FILTROS", "FILTERS"),
                                     color = AccentWhite,
                                     fontSize = 13.sp,
                                     fontWeight = FontWeight.Black,
@@ -204,7 +204,7 @@ fun ExerciseSelectionScreen(
                                     ) {
                                         Icon(Icons.Default.ClearAll, null, tint = AccentRed.copy(alpha = 0.7f), modifier = Modifier.size(16.dp))
                                         Spacer(Modifier.width(4.dp))
-                                        Text("Limpiar", color = AccentRed.copy(alpha = 0.7f), fontSize = 12.sp, fontWeight = FontWeight.Bold)
+                                        Text(tr("Limpiar", "Clear"), color = AccentRed.copy(alpha = 0.7f), fontSize = 12.sp, fontWeight = FontWeight.Bold)
                                     }
                                 }
                             }
@@ -213,7 +213,7 @@ fun ExerciseSelectionScreen(
 
                             // Grupo: Tipo de ejercicio
                             FilterGroup(
-                                title = "💪 Tipo",
+                                title = tr("💪 Tipo", "💪 Type"),
                                 items = listOf("Cardio", "Fuerza"),
                                 selectedFilters = selectedFilters
                             )
@@ -222,7 +222,7 @@ fun ExerciseSelectionScreen(
 
                             // Grupo: Tren superior
                             FilterGroup(
-                                title = "🔝 Tren superior",
+                                title = tr("🔝 Tren superior", "🔝 Upper body"),
                                 items = listOf("Pecho", "Hombros", "Bíceps", "Tríceps", "Antebrazo", "Dorsales", "Trapecios", "Espalda Baja", "Espalda Media"),
                                 selectedFilters = selectedFilters
                             )
@@ -231,7 +231,7 @@ fun ExerciseSelectionScreen(
 
                             // Grupo: Tren inferior
                             FilterGroup(
-                                title = "🦵 Tren inferior",
+                                title = tr("🦵 Tren inferior", "🦵 Lower body"),
                                 items = listOf("Cuádriceps", "Isquiotibiales", "Glúteos", "Gemelos", "Abductores", "Aductores"),
                                 selectedFilters = selectedFilters
                             )
@@ -371,7 +371,7 @@ fun ExerciseDetailScreen(exercise: WorkoutExercise, onBack: () -> Unit, onInfoCl
 
                     Spacer(Modifier.height(20.dp))
                     Text(
-                        "MÚSCULOS",
+                        tr("MÚSCULOS", "MUSCLES"),
                         color = TextSecondary,
                         fontSize = 12.sp,
                         fontWeight = FontWeight.Black,
@@ -384,7 +384,7 @@ fun ExerciseDetailScreen(exercise: WorkoutExercise, onBack: () -> Unit, onInfoCl
                     ) {
                         Column(modifier = Modifier.padding(16.dp)) {
                             Text(
-                                definition.musclesUsed,
+                                groupList(definition.musclesUsed),
                                 color = AccentCyan,
                                 fontSize = 14.sp,
                                 fontWeight = FontWeight.Bold
@@ -394,7 +394,7 @@ fun ExerciseDetailScreen(exercise: WorkoutExercise, onBack: () -> Unit, onInfoCl
 
                     Spacer(Modifier.height(20.dp))
                     Text(
-                        "CÓMO HACERLO",
+                        tr("CÓMO HACERLO", "HOW TO DO IT"),
                         color = TextSecondary,
                         fontSize = 12.sp,
                         fontWeight = FontWeight.Black,
@@ -418,7 +418,7 @@ fun ExerciseDetailScreen(exercise: WorkoutExercise, onBack: () -> Unit, onInfoCl
                 }
 
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    Text("SERIES", color = AccentCyan, fontWeight = FontWeight.Black, fontSize = 20.sp, modifier = Modifier.weight(1f))
+                    Text(tr("SERIES", "SETS"), color = AccentCyan, fontWeight = FontWeight.Black, fontSize = 20.sp, modifier = Modifier.weight(1f))
                     TextButton(
                         onClick = { 
                             sets.add(ExerciseSet(id = UUID.randomUUID().toString())) 
@@ -427,7 +427,7 @@ fun ExerciseDetailScreen(exercise: WorkoutExercise, onBack: () -> Unit, onInfoCl
                     ) {
                         Icon(Icons.Default.Add, null)
                         Spacer(Modifier.width(4.dp))
-                        Text("AÑADIR", fontWeight = FontWeight.Bold)
+                        Text(tr("AÑADIR", "ADD"), fontWeight = FontWeight.Bold)
                     }
                 }
                 Spacer(Modifier.height(16.dp))
@@ -532,7 +532,7 @@ fun ExerciseInfoScreen(exerciseName: String, onBack: () -> Unit) {
         containerColor = BackgroundDark,
         topBar = {
             TopAppBar(
-                title = { Text("Información", color = AccentWhite, fontWeight = FontWeight.Bold) },
+                title = { Text(tr("Información", "Information"), color = AccentWhite, fontWeight = FontWeight.Bold) },
                 navigationIcon = { IconButton(onClick = onBack) { Icon(Icons.Default.ArrowBack, null, tint = AccentWhite) } },
                 colors = TopAppBarDefaults.topAppBarColors(containerColor = BackgroundDark)
             )
@@ -549,20 +549,20 @@ fun ExerciseInfoScreen(exerciseName: String, onBack: () -> Unit) {
                 Text(ExerciseNamesEs.display(exerciseName), color = AccentCyan, fontSize = 28.sp, fontWeight = FontWeight.Black)
                 if (definition != null) {
                     Spacer(Modifier.height(8.dp))
-                    Text(definition.mainGroup, color = TextSecondary, fontWeight = FontWeight.Bold)
+                    Text(groupLabel(definition.mainGroup), color = TextSecondary, fontWeight = FontWeight.Bold)
                     Spacer(Modifier.height(24.dp))
-                    Text("INSTRUCCIONES", color = AccentWhite, fontWeight = FontWeight.Bold, fontSize = 16.sp)
+                    Text(tr("INSTRUCCIONES", "INSTRUCTIONS"), color = AccentWhite, fontWeight = FontWeight.Bold, fontSize = 16.sp)
                     Spacer(Modifier.height(8.dp))
                     Text(definition.displayInstructions(), color = TextPrimary, lineHeight = 22.sp)
                     InstructionsReviewNote(definition, Modifier.padding(top = 8.dp))
                 }
                 
                 Spacer(Modifier.height(40.dp))
-                Text("HISTORIAL PERSONAL", color = AccentWhite, fontWeight = FontWeight.Bold, fontSize = 16.sp)
+                Text(tr("HISTORIAL PERSONAL", "PERSONAL HISTORY"), color = AccentWhite, fontWeight = FontWeight.Bold, fontSize = 16.sp)
                 Spacer(Modifier.height(16.dp))
                 
                 if (history.isEmpty()) {
-                    Text("Aún no has completado este ejercicio en ninguna rutina.", color = TextSecondary)
+                    Text(tr("Aún no has completado este ejercicio en ninguna rutina.", "You haven't completed this exercise in any routine yet."), color = TextSecondary)
                 }
             }
 
@@ -582,7 +582,7 @@ fun ExerciseInfoScreen(exerciseName: String, onBack: () -> Unit) {
                         Spacer(Modifier.height(8.dp))
                         entry.sets.forEachIndexed { index, set ->
                             Text(
-                                "Serie ${index + 1}: ${set.weight} KG x ${set.repetitions} reps",
+                                tr("Serie ${index + 1}: ${set.weight} KG x ${set.repetitions} reps", "Set ${index + 1}: ${set.weight} KG x ${set.repetitions} reps"),
                                 color = TextPrimary,
                                 fontSize = 15.sp,
                                 modifier = Modifier.padding(vertical = 2.dp)
@@ -630,7 +630,7 @@ fun FilterGroup(
                     },
                     label = {
                         Text(
-                            category,
+                            groupLabel(category),
                             fontSize = 12.sp,
                             fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Medium
                         )
@@ -702,6 +702,7 @@ private val muscleGroupMap = mapOf(
 fun translateMuscleGroup(group: String): String {
     return group.split(",").joinToString(", ") { segment ->
         val trimmed = segment.trim()
+        if (AppLang.english) return@joinToString groupLabel(trimmed)
         muscleGroupMap[trimmed.lowercase()] ?: trimmed.replaceFirstChar { it.uppercase() }
     }
 }
@@ -768,7 +769,7 @@ fun CreateExerciseDialog(
                     // Grupo muscular (dropdown)
                     Box {
                         OutlinedTextField(
-                            value = mainGroup,
+                            value = groupLabel(mainGroup),
                             onValueChange = {},
                             readOnly = true,
                             label = { Text(stringResource(R.string.custom_ex_group)) },
@@ -784,7 +785,7 @@ fun CreateExerciseDialog(
                         ) {
                             muscleGroupOptions.forEach { opt ->
                                 DropdownMenuItem(
-                                    text = { Text(opt) },
+                                    text = { Text(groupLabel(opt)) },
                                     onClick = { mainGroup = opt; groupDropdown = false }
                                 )
                             }
@@ -880,7 +881,7 @@ private fun customExFieldColors() = OutlinedTextFieldDefaults.colors(
 private fun InstructionsReviewNote(definition: ExerciseDefinition, modifier: Modifier = Modifier) {
     val note = definition.instructionsReviewNote() ?: return
     Text(
-        text = "Pendiente de revisión: $note",
+        text = tr("Pendiente de revisión: $note", "Pending review: $note"),
         color = AccentRed,
         fontSize = 12.sp,
         lineHeight = 17.sp,

@@ -55,11 +55,13 @@ import java.util.*
 import kotlinx.coroutines.launch
 
 /** Secciones principales. Nutrición no existe en Android (solo en el panel web). */
-private enum class MainTab(val label: String, val icon: androidx.compose.ui.graphics.vector.ImageVector) {
-    HOME("Inicio", Icons.Default.Home),
-    TRAIN("Entrenar", Icons.Default.FitnessCenter),
-    PROGRESS("Progreso", Icons.Default.ShowChart),
-    PROFILE("Perfil", Icons.Default.Person),
+private enum class MainTab(private val es: String, private val en: String, val icon: androidx.compose.ui.graphics.vector.ImageVector) {
+    HOME("Inicio", "Home", Icons.Default.Home),
+    TRAIN("Entrenar", "Train", Icons.Default.FitnessCenter),
+    PROGRESS("Progreso", "Progress", Icons.Default.ShowChart),
+    PROFILE("Perfil", "Profile", Icons.Default.Person);
+
+    val label: String get() = tr(es, en)
 }
 
 @Composable
@@ -106,7 +108,7 @@ fun HomeScreen(
             if (tab == MainTab.TRAIN) {
                 ExtendedFloatingActionButton(
                     onClick = onCreateRoutine, containerColor = AccentCyan, contentColor = OnAccent,
-                    icon = { Icon(Icons.Default.Add, null) }, text = { Text("Nueva rutina", fontWeight = FontWeight.Bold) }
+                    icon = { Icon(Icons.Default.Add, null) }, text = { Text(tr("Nueva rutina", "New routine"), fontWeight = FontWeight.Bold) }
                 )
             }
         }
@@ -117,7 +119,7 @@ fun HomeScreen(
                 showPRBoard -> PRBoardScreen(viewModel = viewModel, onBack = { showPRBoard = false })
                 showCalendar -> Column(Modifier.fillMaxSize()) {
                     Row(Modifier.fillMaxWidth().padding(horizontal = 4.dp), verticalAlignment = Alignment.CenterVertically) {
-                        IconButton(onClick = { showCalendar = false }) { Icon(Icons.AutoMirrored.Filled.ArrowBack, "Volver al perfil", tint = TextPrimary) }
+                        IconButton(onClick = { showCalendar = false }) { Icon(Icons.AutoMirrored.Filled.ArrowBack, tr("Volver al perfil", "Back to profile"), tint = TextPrimary) }
                     }
                     CalendarScreen(viewModel = viewModel, routines = viewModel.routines)
                 }
@@ -401,7 +403,7 @@ fun ProfileScreen(
 
                 Column(modifier = Modifier.weight(1f)) {
                     Text(
-                        user?.displayName ?: "Usuario",
+                        user?.displayName ?: tr("Usuario", "User"),
                         color      = AccentWhite,
                         fontSize   = 22.sp,
                         fontWeight = FontWeight.Bold
@@ -418,7 +420,7 @@ fun ProfileScreen(
                 IconButton(onClick = { showSettings = true }) {
                     Icon(
                         Icons.Default.Settings,
-                        contentDescription = "Ajustes",
+                        contentDescription = tr("Ajustes", "Settings"),
                         tint = TextSecondary
                     )
                 }
@@ -434,8 +436,8 @@ fun ProfileScreen(
                     Icon(Icons.Default.CalendarMonth, null, tint = AccentCyan)
                     Spacer(Modifier.width(12.dp))
                     Column(Modifier.weight(1f)) {
-                        Text("Calendario", color = TextPrimary, fontWeight = FontWeight.Bold)
-                        Text("Programa rutinas y recordatorios", color = TextSecondary, fontSize = 13.sp)
+                        Text(tr("Calendario", "Calendar"), color = TextPrimary, fontWeight = FontWeight.Bold)
+                        Text(tr("Programa rutinas y recordatorios", "Schedule routines and reminders"), color = TextSecondary, fontSize = 13.sp)
                     }
                     Icon(Icons.Default.ChevronRight, null, tint = TextSecondary)
                 }
@@ -543,7 +545,7 @@ fun ProfileScreen(
                                 )
                                 Spacer(Modifier.height(4.dp))
                                 Text(
-                                    if (unlocked) ach.titleEs else stringResource(R.string.achievement_locked),
+                                    if (unlocked) tr(ach.titleEs, ach.titleEn) else stringResource(R.string.achievement_locked),
                                     color = if (unlocked) AccentWhite else TextSecondary.copy(alpha = 0.4f),
                                     fontSize = 9.sp,
                                     fontWeight = FontWeight.Bold,
@@ -658,7 +660,7 @@ fun ProfileScreen(
 fun ExportDataSection(viewModel: GymFlowViewModel) {
     val context = LocalContext.current
     val onDone: (Boolean) -> Unit = { ok ->
-        Toast.makeText(context, if (ok) "Datos exportados" else "No se pudo exportar", Toast.LENGTH_SHORT).show()
+        Toast.makeText(context, if (ok) tr("Datos exportados", "Data exported") else tr("No se pudo exportar", "Couldn't export"), Toast.LENGTH_SHORT).show()
     }
     val jsonLauncher = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("application/json")) { uri ->
         uri?.let { viewModel.exportData(it, asCsv = false, onDone = onDone) }
@@ -667,7 +669,7 @@ fun ExportDataSection(viewModel: GymFlowViewModel) {
         uri?.let { viewModel.exportData(it, asCsv = true, onDone = onDone) }
     }
 
-    Text("EXPORTAR DATOS", color = TextSecondary, fontWeight = FontWeight.Black, fontSize = 12.sp, letterSpacing = 1.sp)
+    Text(tr("EXPORTAR DATOS", "EXPORT DATA"), color = TextSecondary, fontWeight = FontWeight.Black, fontSize = 12.sp, letterSpacing = 1.sp)
     Spacer(Modifier.height(12.dp))
     Row(horizontalArrangement = Arrangement.spacedBy(12.dp), modifier = Modifier.fillMaxWidth()) {
         OutlinedButton(
@@ -1289,7 +1291,7 @@ fun SettingsDialog(
 ) {
     val context = LocalContext.current
     val prefs = context.getSharedPreferences("GymFlowPrefs", android.content.Context.MODE_PRIVATE)
-    val currentLang = prefs.getString("app_language", "es") ?: "es"
+    val currentLang = AppLang.code
 
     AlertDialog(
         onDismissRequest = onDismiss,
@@ -1307,8 +1309,21 @@ fun SettingsDialog(
                 HorizontalDivider(color = TextPrimary.copy(alpha = 0.06f))
                 Spacer(Modifier.height(16.dp))
 
+                // ── Idioma ──────────────────────────────────────────────────
+                Text(tr("IDIOMA", "LANGUAGE"), color = TextSecondary, fontSize = 11.sp, fontWeight = FontWeight.Black, letterSpacing = 1.sp)
+                Spacer(Modifier.height(8.dp))
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    listOf("es" to "Español", "en" to "English").forEach { (code, name) ->
+                        OutlinedButton(
+                            onClick = { if (code != currentLang) { updateLocale(context, code); onLanguageChanged() } },
+                            border = BorderStroke(1.dp, if (code == currentLang) AccentCyan else BorderStrong)
+                        ) { Text(name, color = if (code == currentLang) AccentCyan else TextPrimary) }
+                    }
+                }
+                Spacer(Modifier.height(16.dp))
+
                 // ── Tema ────────────────────────────────────────────────────
-                Text("APARIENCIA", color = TextSecondary, fontSize = 11.sp, fontWeight = FontWeight.Black, letterSpacing = 1.sp)
+                Text(tr("APARIENCIA", "APPEARANCE"), color = TextSecondary, fontSize = 11.sp, fontWeight = FontWeight.Black, letterSpacing = 1.sp)
                 Spacer(Modifier.height(8.dp))
                 Row(
                     Modifier.fillMaxWidth().heightIn(min = 48.dp).clickable { viewModel.darkTheme = !viewModel.darkTheme },
@@ -1317,8 +1332,8 @@ fun SettingsDialog(
                     Icon(if (viewModel.darkTheme) Icons.Default.DarkMode else Icons.Default.LightMode, null, tint = AccentCyan)
                     Spacer(Modifier.width(12.dp))
                     Column(Modifier.weight(1f)) {
-                        Text("Tema oscuro", color = TextPrimary, fontWeight = FontWeight.Bold, fontSize = 14.sp)
-                        Text("Por defecto, claro", color = TextSecondary, fontSize = 12.sp)
+                        Text(tr("Tema oscuro", "Dark theme"), color = TextPrimary, fontWeight = FontWeight.Bold, fontSize = 14.sp)
+                        Text(tr("Por defecto, claro", "Light by default"), color = TextSecondary, fontSize = 12.sp)
                     }
                     Switch(
                         checked = viewModel.darkTheme, onCheckedChange = { viewModel.darkTheme = it },
@@ -1332,7 +1347,7 @@ fun SettingsDialog(
 
                 // ── SECCIÓN: Timer de descanso automático ───────────────────
                 Text(
-                    "⏱️ ENTRENAMIENTO",
+                    tr("⏱️ ENTRENAMIENTO", "⏱️ WORKOUT"),
                     color = TextSecondary,
                     fontSize = 11.sp,
                     fontWeight = FontWeight.Black,
@@ -1347,8 +1362,8 @@ fun SettingsDialog(
                     Column(modifier = Modifier.padding(16.dp)) {
                         Row(verticalAlignment = Alignment.CenterVertically) {
                             Column(modifier = Modifier.weight(1f)) {
-                                Text("Descanso automático", color = TextPrimary, fontWeight = FontWeight.Bold, fontSize = 14.sp)
-                                Text("Iniciar descanso al completar serie", color = TextSecondary, fontSize = 11.sp)
+                                Text(tr("Descanso automático", "Automatic rest"), color = TextPrimary, fontWeight = FontWeight.Bold, fontSize = 14.sp)
+                                Text(tr("Iniciar descanso al completar serie", "Start rest when a set is completed"), color = TextSecondary, fontSize = 11.sp)
                             }
                             Switch(
                                 checked = viewModel.autoRestTimer,
@@ -1363,7 +1378,7 @@ fun SettingsDialog(
                             Spacer(Modifier.height(12.dp))
                             HorizontalDivider(color = TextPrimary.copy(alpha = 0.06f))
                             Spacer(Modifier.height(12.dp))
-                            Text("Duración del descanso: ${viewModel.defaultRestSeconds / 60}:${"%02d".format(viewModel.defaultRestSeconds % 60)}", color = AccentCyan, fontWeight = FontWeight.Bold, fontSize = 13.sp)
+                            Text(tr("Duración del descanso: ${viewModel.defaultRestSeconds / 60}:${"%02d".format(viewModel.defaultRestSeconds % 60)}", "Rest duration: ${viewModel.defaultRestSeconds / 60}:${"%02d".format(viewModel.defaultRestSeconds % 60)}"), color = AccentCyan, fontWeight = FontWeight.Bold, fontSize = 13.sp)
                             Slider(
                                 value = viewModel.defaultRestSeconds.toFloat(),
                                 onValueChange = { viewModel.defaultRestSeconds = (Math.round(it / 15f) * 15) },
@@ -1509,14 +1524,7 @@ fun TemplatesDialog(
 }
 
 private fun updateLocale(context: android.content.Context, languageCode: String) {
-    // 1. Guardar preferencia
-    context.getSharedPreferences("GymFlowPrefs", android.content.Context.MODE_PRIVATE)
-        .edit().putString("app_language", languageCode).apply()
-    // 2. Aplicar locale
-    val locale = java.util.Locale(languageCode)
-    java.util.Locale.setDefault(locale)
-    val config = android.content.res.Configuration(context.resources.configuration)
-    config.setLocale(locale)
-    // 3. Recrear la Activity para que Android cargue los strings correctos
+    AppLang.select(context, languageCode)
+    // Recrear la Activity: attachBaseContext aplica el locale y se cargan los textos correctos
     (context as? android.app.Activity)?.recreate()
 }

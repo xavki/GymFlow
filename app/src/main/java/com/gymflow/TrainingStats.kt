@@ -15,8 +15,10 @@ import java.util.Calendar
  */
 object TrainingStats {
 
-    enum class Period(val label: String, val days: Int?) {
-        WEEK("Semana", 7), MONTH("Mes", 30), QUARTER("3 meses", 90), YEAR("Año", 365), ALL("Todo", null)
+    enum class Period(private val es: String, private val en: String, val days: Int?) {
+        WEEK("Semana", "Week", 7), MONTH("Mes", "Month", 30), QUARTER("3 meses", "3 months", 90), YEAR("Año", "Year", 365), ALL("Todo", "All", null);
+
+        val label: String get() = tr(es, en)
     }
 
     fun isWorkSet(s: ExerciseSet) = s.setType != SetType.WARMUP && (s.weight > 0 || s.repetitions > 0 || s.timeSeconds > 0)

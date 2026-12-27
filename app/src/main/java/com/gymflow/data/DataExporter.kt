@@ -136,6 +136,6 @@ object DataExporter {
 
     private fun write(context: Context, target: Uri, content: String) {
         context.contentResolver.openOutputStream(target, "wt")?.use { it.write(content.toByteArray(Charsets.UTF_8)) }
-            ?: error("No se pudo abrir el archivo de destino")
+            ?: error(tr("No se pudo abrir el archivo de destino", "Couldn't open the destination file"))
     }
 }

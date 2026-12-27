@@ -66,9 +66,10 @@ class MainActivity : ComponentActivity() {
         }
     }
 
-    // La app es en español (uso personal): se fija el idioma aunque quede guardado otro
+    // Idioma de la app: el elegido en Ajustes; si no hay, el del móvil (español salvo inglés)
     override fun attachBaseContext(newBase: Context) {
-        val locale = java.util.Locale("es", "ES")
+        AppLang.init(newBase)
+        val locale = AppLang.locale
         java.util.Locale.setDefault(locale)
         val config = android.content.res.Configuration(newBase.resources.configuration)
         config.setLocale(locale)

@@ -42,7 +42,7 @@ fun SyncSection(viewModel: GymFlowViewModel) {
 
     LaunchedEffect(viewModel.syncState, viewModel.serverUrl) { sync.refresh() }
 
-    Text("SINCRONIZACIÓN", color = TextSecondary, fontWeight = FontWeight.Black, fontSize = 12.sp, letterSpacing = 1.sp)
+    Text(tr("SINCRONIZACIÓN", "SYNC"), color = TextSecondary, fontWeight = FontWeight.Black, fontSize = 12.sp, letterSpacing = 1.sp)
     Spacer(Modifier.height(12.dp))
     Card(colors = CardDefaults.cardColors(containerColor = SurfaceDark), shape = RoundedCornerShape(20.dp), modifier = Modifier.fillMaxWidth()) {
         Column(Modifier.padding(16.dp)) {
@@ -50,7 +50,7 @@ fun SyncSection(viewModel: GymFlowViewModel) {
                 Icon(Icons.Default.CloudSync, null, tint = AccentCyan, modifier = Modifier.size(20.dp))
                 Spacer(Modifier.width(8.dp))
                 Column(Modifier.weight(1f)) {
-                    Text(if (configured) viewModel.serverUrl.removePrefix("https://") else "Sin servidor configurado", color = TextPrimary, fontWeight = FontWeight.Bold, fontSize = 14.sp)
+                    Text(if (configured) viewModel.serverUrl.removePrefix("https://") else tr("Sin servidor configurado", "No server configured"), color = TextPrimary, fontWeight = FontWeight.Bold, fontSize = 14.sp)
                     Text(statusText(viewModel.syncState, viewModel.pendingChanges, configured, status.onboarded), color = TextSecondary, fontSize = 12.sp)
                 }
                 if (viewModel.syncState is SyncState.Running) CircularProgressIndicator(color = AccentCyan, strokeWidth = 2.dp, modifier = Modifier.size(18.dp))
@@ -58,40 +58,40 @@ fun SyncSection(viewModel: GymFlowViewModel) {
             if (configured) {
                 Spacer(Modifier.height(6.dp))
                 Text(
-                    "Última sincronización correcta: " + (status.lastSuccessAt?.let { DateFormat.getDateTimeInstance(DateFormat.SHORT, DateFormat.SHORT).format(Date(it)) } ?: "ninguna") +
-                        " · Conflictos: ${status.openConflicts}" + (status.lastErrorKind?.let { " · Último error: ${errorLabel(it)}" } ?: ""),
+                    tr("Última sincronización correcta: ", "Last successful sync: ") + (status.lastSuccessAt?.let { DateFormat.getDateTimeInstance(DateFormat.SHORT, DateFormat.SHORT).format(Date(it)) } ?: tr("ninguna", "never")) +
+                        tr(" · Conflictos: ${status.openConflicts}", " · Conflicts: ${status.openConflicts}") + (status.lastErrorKind?.let { tr(" · Último error: ${errorLabel(it)}", " · Last error: ${errorLabel(it)}") } ?: ""),
                     color = TextSecondary, fontSize = 12.sp
                 )
                 if (!status.onboarded) {
                     Spacer(Modifier.height(6.dp))
-                    Text("Este móvil aún no se ha unido al servidor. No se sube ni se baja nada hasta que revises y confirmes la incorporación.", color = AccentRed, fontSize = 12.sp)
+                    Text(tr("Este móvil aún no se ha unido al servidor. No se sube ni se baja nada hasta que revises y confirmes la incorporación.", "This phone hasn't joined the server yet. Nothing is uploaded or downloaded until you review and confirm onboarding."), color = AccentRed, fontSize = 12.sp)
                 }
             }
             Spacer(Modifier.height(12.dp))
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
                 if (configured && !status.onboarded) {
                     Button(onClick = { sync.startOnboarding() }, modifier = Modifier.weight(1f), shape = RoundedCornerShape(12.dp),
-                        colors = ButtonDefaults.buttonColors(containerColor = AccentCyan, contentColor = BackgroundDark)) { Text("Revisar incorporación", fontWeight = FontWeight.Bold) }
+                        colors = ButtonDefaults.buttonColors(containerColor = AccentCyan, contentColor = BackgroundDark)) { Text(tr("Revisar incorporación", "Review onboarding"), fontWeight = FontWeight.Bold) }
                 } else if (configured) {
                     val failed = viewModel.syncState is SyncState.Failed
                     Button(onClick = { viewModel.syncNow() }, enabled = viewModel.syncState !is SyncState.Running, modifier = Modifier.weight(1f), shape = RoundedCornerShape(12.dp),
-                        colors = ButtonDefaults.buttonColors(containerColor = AccentCyan, contentColor = BackgroundDark)) { Text(if (failed) "Reintentar" else "Sincronizar", fontWeight = FontWeight.Bold) }
+                        colors = ButtonDefaults.buttonColors(containerColor = AccentCyan, contentColor = BackgroundDark)) { Text(if (failed) tr("Reintentar", "Retry") else tr("Sincronizar", "Sync"), fontWeight = FontWeight.Bold) }
                 }
                 OutlinedButton(onClick = { editUrl = true }, modifier = Modifier.weight(1f), shape = RoundedCornerShape(12.dp),
                     border = BorderStroke(1.dp, AccentCyan.copy(alpha = 0.4f)), colors = ButtonDefaults.outlinedButtonColors(contentColor = AccentCyan)) {
-                    Icon(Icons.Default.Dns, null, modifier = Modifier.size(16.dp)); Spacer(Modifier.width(6.dp)); Text("Servidor")
+                    Icon(Icons.Default.Dns, null, modifier = Modifier.size(16.dp)); Spacer(Modifier.width(6.dp)); Text(tr("Servidor", "Server"))
                 }
             }
             if (sync.conflicts.isNotEmpty()) {
                 Spacer(Modifier.height(12.dp))
-                Text("Conflictos por resolver (ninguna versión se pierde):", color = AccentRed, fontWeight = FontWeight.Bold, fontSize = 13.sp)
+                Text(tr("Conflictos por resolver (ninguna versión se pierde):", "Conflicts to resolve (no version is lost):"), color = AccentRed, fontWeight = FontWeight.Bold, fontSize = 13.sp)
                 sync.conflicts.forEach { g ->
                     Spacer(Modifier.height(6.dp))
                     Text("${kindLabel(g.root.table)}: ${g.label}", color = TextPrimary, fontWeight = FontWeight.Bold, fontSize = 13.sp)
-                    Text(reasonLabel(g.reason) + if (!g.complete) " · descargando versiones del servidor, sincroniza de nuevo" else "", color = TextSecondary, fontSize = 12.sp)
+                    Text(reasonLabel(g.reason) + if (!g.complete) tr(" · descargando versiones del servidor, sincroniza de nuevo", " · downloading server versions, sync again") else "", color = TextSecondary, fontSize = 12.sp)
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        OutlinedButton(onClick = { confirmResolve = g to true }, enabled = g.complete, shape = RoundedCornerShape(10.dp)) { Text("Conservar este móvil", fontSize = 12.sp) }
-                        OutlinedButton(onClick = { confirmResolve = g to false }, enabled = g.complete, shape = RoundedCornerShape(10.dp)) { Text("Usar el servidor", fontSize = 12.sp) }
+                        OutlinedButton(onClick = { confirmResolve = g to true }, enabled = g.complete, shape = RoundedCornerShape(10.dp)) { Text(tr("Conservar este móvil", "Keep this phone"), fontSize = 12.sp) }
+                        OutlinedButton(onClick = { confirmResolve = g to false }, enabled = g.complete, shape = RoundedCornerShape(10.dp)) { Text(tr("Usar el servidor", "Use the server"), fontSize = 12.sp) }
                     }
                 }
             }
@@ -100,7 +100,7 @@ fun SyncSection(viewModel: GymFlowViewModel) {
                 Spacer(Modifier.height(8.dp))
                 OutlinedButton(onClick = { viewModel.createPairingCode { pairingCode = it } }, modifier = Modifier.fillMaxWidth(), shape = RoundedCornerShape(12.dp),
                     border = BorderStroke(1.dp, AccentCyan.copy(alpha = 0.4f)), colors = ButtonDefaults.outlinedButtonColors(contentColor = AccentCyan)) {
-                    Icon(Icons.Default.Computer, null, modifier = Modifier.size(16.dp)); Spacer(Modifier.width(6.dp)); Text("Vincular panel web")
+                    Icon(Icons.Default.Computer, null, modifier = Modifier.size(16.dp)); Spacer(Modifier.width(6.dp)); Text(tr("Vincular panel web", "Link web panel"))
                 }
             }
         }
@@ -115,13 +115,13 @@ fun SyncSection(viewModel: GymFlowViewModel) {
     confirmResolve?.let { (g, keepLocal) ->
         AlertDialog(
             onDismissRequest = { confirmResolve = null }, containerColor = SurfaceDark,
-            title = { Text(if (keepLocal) "Conservar este móvil" else "Usar el servidor", color = AccentWhite, fontWeight = FontWeight.Bold) },
+            title = { Text(if (keepLocal) tr("Conservar este móvil", "Keep this phone") else tr("Usar el servidor", "Use the server"), color = AccentWhite, fontWeight = FontWeight.Bold) },
             text = {
-                Text(if (keepLocal) "La versión de este móvil pasará al servidor y a tus otros dispositivos. La del servidor queda archivada."
-                else "La versión del servidor sustituirá a la de este móvil. La tuya queda archivada y recuperable.", color = TextSecondary)
+                Text(if (keepLocal) tr("La versión de este móvil pasará al servidor y a tus otros dispositivos. La del servidor queda archivada.", "This phone's version will go to the server and your other devices. The server one is archived.")
+                else tr("La versión del servidor sustituirá a la de este móvil. La tuya queda archivada y recuperable.", "The server version will replace this phone's. Yours is archived and recoverable."), color = TextSecondary)
             },
-            confirmButton = { TextButton(onClick = { sync.resolve(g.root, keepLocal); confirmResolve = null }) { Text("Confirmar", color = AccentCyan) } },
-            dismissButton = { TextButton(onClick = { confirmResolve = null }) { Text("Cancelar", color = TextSecondary) } }
+            confirmButton = { TextButton(onClick = { sync.resolve(g.root, keepLocal); confirmResolve = null }) { Text(tr("Confirmar", "Confirm"), color = AccentCyan) } },
+            dismissButton = { TextButton(onClick = { confirmResolve = null }) { Text(tr("Cancelar", "Cancel"), color = TextSecondary) } }
         )
     }
 
@@ -129,10 +129,10 @@ fun SyncSection(viewModel: GymFlowViewModel) {
     sync.pendingLocalEditsFor?.let { root ->
         AlertDialog(
             onDismissRequest = { sync.pendingLocalEditsFor = null }, containerColor = SurfaceDark,
-            title = { Text("Has editado esto después", color = AccentWhite, fontWeight = FontWeight.Bold) },
-            text = { Text("Cambiaste este elemento después de que se detectara el conflicto. Si usas la versión del servidor, tu última versión queda archivada y recuperable.", color = TextSecondary) },
-            confirmButton = { TextButton(onClick = { sync.resolve(root, keepLocal = false, acknowledgeLocalEdits = true) }) { Text("Usar el servidor", color = AccentCyan) } },
-            dismissButton = { TextButton(onClick = { sync.pendingLocalEditsFor = null }) { Text("Cancelar", color = TextSecondary) } }
+            title = { Text(tr("Has editado esto después", "You edited this afterwards"), color = AccentWhite, fontWeight = FontWeight.Bold) },
+            text = { Text(tr("Cambiaste este elemento después de que se detectara el conflicto. Si usas la versión del servidor, tu última versión queda archivada y recuperable.", "You changed this item after the conflict was detected. If you use the server version, your latest version is archived and recoverable."), color = TextSecondary) },
+            confirmButton = { TextButton(onClick = { sync.resolve(root, keepLocal = false, acknowledgeLocalEdits = true) }) { Text(tr("Usar el servidor", "Use the server"), color = AccentCyan) } },
+            dismissButton = { TextButton(onClick = { sync.pendingLocalEditsFor = null }) { Text(tr("Cancelar", "Cancel"), color = TextSecondary) } }
         )
     }
 
@@ -141,18 +141,18 @@ fun SyncSection(viewModel: GymFlowViewModel) {
     pairingCode?.let { code ->
         AlertDialog(
             onDismissRequest = { pairingCode = null }, containerColor = SurfaceDark,
-            title = { Text("Vincular panel web", color = AccentWhite, fontWeight = FontWeight.Bold) },
+            title = { Text(tr("Vincular panel web", "Link web panel"), color = AccentWhite, fontWeight = FontWeight.Bold) },
             text = {
                 Column {
-                    Text("Abre ${viewModel.serverUrl} en el ordenador y escribe este código:", color = TextSecondary)
+                    Text(tr("Abre ${viewModel.serverUrl} en el ordenador y escribe este código:", "Open ${viewModel.serverUrl} on your computer and type this code:"), color = TextSecondary)
                     Spacer(Modifier.height(16.dp))
                     Text(code, color = AccentCyan, fontSize = 32.sp, fontWeight = FontWeight.Black, fontFamily = FontFamily.Monospace, modifier = Modifier.align(Alignment.CenterHorizontally))
                     Spacer(Modifier.height(12.dp))
-                    Text("Caduca en 10 minutos y sirve una sola vez. El panel solo puede leer tus datos.", color = TextSecondary, fontSize = 12.sp)
+                    Text(tr("Caduca en 10 minutos y sirve una sola vez. El panel solo puede leer tus datos.", "It expires in 10 minutes and works only once. The panel can only read your data."), color = TextSecondary, fontSize = 12.sp)
                 }
             },
-            confirmButton = { TextButton(onClick = { pairingCode = null }) { Text("Hecho", color = AccentCyan) } },
-            dismissButton = { TextButton(onClick = { viewModel.revokePanels { pairingCode = null } }) { Text("Desvincular todos", color = AccentRed) } }
+            confirmButton = { TextButton(onClick = { pairingCode = null }) { Text(tr("Hecho", "Done"), color = AccentCyan) } },
+            dismissButton = { TextButton(onClick = { viewModel.revokePanels { pairingCode = null } }) { Text(tr("Desvincular todos", "Unlink all"), color = AccentRed) } }
         )
     }
 }
@@ -165,7 +165,7 @@ private fun OnboardingDialog(sync: ImportSyncViewModel) {
         ImportSyncViewModel.OnboardUi.Idle -> {}
         is ImportSyncViewModel.OnboardUi.Working -> AlertDialog(
             onDismissRequest = {}, containerColor = SurfaceDark,
-            title = { Text("Incorporar este móvil", color = AccentWhite, fontWeight = FontWeight.Bold) },
+            title = { Text(tr("Incorporar este móvil", "Onboard this phone"), color = AccentWhite, fontWeight = FontWeight.Bold) },
             text = { Row(verticalAlignment = Alignment.CenterVertically) { CircularProgressIndicator(color = AccentCyan, modifier = Modifier.size(24.dp)); Spacer(Modifier.width(12.dp)); Text(ui.text, color = TextSecondary) } },
             confirmButton = {}
         )
@@ -173,49 +173,49 @@ private fun OnboardingDialog(sync: ImportSyncViewModel) {
             val plan = ui.plan
             AlertDialog(
                 onDismissRequest = { sync.closeOnboarding() }, containerColor = SurfaceDark,
-                title = { Text("Incorporar este móvil", color = AccentWhite, fontWeight = FontWeight.Bold) },
+                title = { Text(tr("Incorporar este móvil", "Onboard this phone"), color = AccentWhite, fontWeight = FontWeight.Bold) },
                 text = {
                     Column(Modifier.verticalScroll(rememberScrollState())) {
-                        Text("Se ha comparado este móvil con el servidor SIN cambiar nada:", color = TextSecondary, fontSize = 13.sp)
+                        Text(tr("Se ha comparado este móvil con el servidor SIN cambiar nada:", "This phone was compared with the server WITHOUT changing anything:"), color = TextSecondary, fontSize = 13.sp)
                         Spacer(Modifier.height(6.dp))
-                        Text("Se subirán (solo están aquí): ${plan.count(OAction.UPLOAD)}", color = TextPrimary)
-                        Text("Se descargarán (solo están en el servidor): ${plan.count(OAction.DOWNLOAD)}", color = TextPrimary)
-                        Text("Ya coinciden: ${plan.count(OAction.ADOPT)}", color = TextPrimary)
-                        Text("Se unifican (mismo contenido, ids distintos): ${plan.count(OAction.HARMONIZE)}", color = TextPrimary)
-                        Text("En conflicto: ${plan.count(OAction.CONFLICT)} (no se tocan; los resuelves tú después)", color = if (plan.count(OAction.CONFLICT) > 0) AccentRed else TextPrimary, fontWeight = FontWeight.Bold)
+                        Text(tr("Se subirán (solo están aquí): ${plan.count(OAction.UPLOAD)}", "To upload (only here): ${plan.count(OAction.UPLOAD)}"), color = TextPrimary)
+                        Text(tr("Se descargarán (solo están en el servidor): ${plan.count(OAction.DOWNLOAD)}", "To download (only on the server): ${plan.count(OAction.DOWNLOAD)}"), color = TextPrimary)
+                        Text(tr("Ya coinciden: ${plan.count(OAction.ADOPT)}", "Already matching: ${plan.count(OAction.ADOPT)}"), color = TextPrimary)
+                        Text(tr("Se unifican (mismo contenido, ids distintos): ${plan.count(OAction.HARMONIZE)}", "To be unified (same content, different ids): ${plan.count(OAction.HARMONIZE)}"), color = TextPrimary)
+                        Text(tr("En conflicto: ${plan.count(OAction.CONFLICT)} (no se tocan; los resuelves tú después)", "Conflicting: ${plan.count(OAction.CONFLICT)} (untouched; you resolve them later)"), color = if (plan.count(OAction.CONFLICT) > 0) AccentRed else TextPrimary, fontWeight = FontWeight.Bold)
                         plan.warnings.forEach { Spacer(Modifier.height(6.dp)); Text("• $it", color = TextSecondary, fontSize = 12.sp) }
                         Spacer(Modifier.height(10.dp))
-                        Text("Antes de unirse, la app crea y verifica una copia en su almacenamiento privado. Además, guarda una copia FUERA del móvil: si desinstalas la app, la privada se pierde.", color = TextSecondary, fontSize = 12.sp)
+                        Text(tr("Antes de unirse, la app crea y verifica una copia en su almacenamiento privado. Además, guarda una copia FUERA del móvil: si desinstalas la app, la privada se pierde.", "Before joining, the app creates and checks a copy in its private storage. Also save a copy OUTSIDE the phone: if you uninstall the app, the private one is lost."), color = TextSecondary, fontSize = 12.sp)
                         Spacer(Modifier.height(6.dp))
-                        OutlinedButton(onClick = { saver.launch("gymflow-copia-${System.currentTimeMillis()}.json") }, shape = RoundedCornerShape(10.dp)) { Text("Guardar copia fuera del móvil", fontSize = 12.sp) }
+                        OutlinedButton(onClick = { saver.launch("gymflow-copia-${System.currentTimeMillis()}.json") }, shape = RoundedCornerShape(10.dp)) { Text(tr("Guardar copia fuera del móvil", "Save a copy outside the phone"), fontSize = 12.sp) }
                         Row(verticalAlignment = Alignment.CenterVertically) {
                             Checkbox(checked = sync.copySavedOutside, onCheckedChange = { sync.copySavedOutside = it })
-                            Text("He guardado una copia fuera del móvil", color = TextPrimary, fontSize = 13.sp)
+                            Text(tr("He guardado una copia fuera del móvil", "I saved a copy outside the phone"), color = TextPrimary, fontSize = 13.sp)
                         }
                     }
                 },
-                confirmButton = { TextButton(onClick = { sync.confirmOnboarding() }, enabled = sync.copySavedOutside) { Text("Incorporar", color = AccentCyan) } },
-                dismissButton = { TextButton(onClick = { sync.closeOnboarding() }) { Text("Cancelar", color = TextSecondary) } }
+                confirmButton = { TextButton(onClick = { sync.confirmOnboarding() }, enabled = sync.copySavedOutside) { Text(tr("Incorporar", "Join"), color = AccentCyan) } },
+                dismissButton = { TextButton(onClick = { sync.closeOnboarding() }) { Text(tr("Cancelar", "Cancel"), color = TextSecondary) } }
             )
         }
         is ImportSyncViewModel.OnboardUi.Done -> AlertDialog(
             onDismissRequest = { sync.closeOnboarding() }, containerColor = SurfaceDark,
-            title = { Text("Móvil incorporado y verificado", color = AccentWhite, fontWeight = FontWeight.Bold) },
+            title = { Text(tr("Móvil incorporado y verificado", "Phone onboarded and verified"), color = AccentWhite, fontWeight = FontWeight.Bold) },
             text = {
                 val r = ui.result
                 Column {
-                    Text("Pendientes de subir: ${r.uploaded} · Descargados: ${r.downloaded} · Coinciden: ${r.adopted} · Unificados: ${r.harmonizedRemoved} · Conflictos: ${r.conflicts}", color = TextPrimary)
+                    Text(tr("Pendientes de subir: ${r.uploaded} · Descargados: ${r.downloaded} · Coinciden: ${r.adopted} · Unificados: ${r.harmonizedRemoved} · Conflictos: ${r.conflicts}", "Pending upload: ${r.uploaded} · Downloaded: ${r.downloaded} · Matching: ${r.adopted} · Unified: ${r.harmonizedRemoved} · Conflicts: ${r.conflicts}"), color = TextPrimary)
                     Spacer(Modifier.height(6.dp))
-                    Text("Comprobado dentro de la misma operación. A partir de ahora la sincronización es automática.", color = TextSecondary, fontSize = 12.sp)
+                    Text(tr("Comprobado dentro de la misma operación. A partir de ahora la sincronización es automática.", "Checked within the same operation. From now on sync is automatic."), color = TextSecondary, fontSize = 12.sp)
                 }
             },
-            confirmButton = { TextButton(onClick = { sync.closeOnboarding() }) { Text("Hecho", color = AccentCyan) } }
+            confirmButton = { TextButton(onClick = { sync.closeOnboarding() }) { Text(tr("Hecho", "Done"), color = AccentCyan) } }
         )
         is ImportSyncViewModel.OnboardUi.Error -> AlertDialog(
             onDismissRequest = { sync.closeOnboarding() }, containerColor = SurfaceDark,
-            title = { Text("No se incorporó este móvil", color = AccentRed, fontWeight = FontWeight.Bold) },
-            text = { Text(ui.message + "\nNo se ha modificado ningún dato.", color = TextPrimary) },
-            confirmButton = { TextButton(onClick = { sync.closeOnboarding() }) { Text("Cerrar", color = AccentCyan) } }
+            title = { Text(tr("No se incorporó este móvil", "This phone was not onboarded"), color = AccentRed, fontWeight = FontWeight.Bold) },
+            text = { Text(ui.message + tr("\nNo se ha modificado ningún dato.", "\nNo data was modified."), color = TextPrimary) },
+            confirmButton = { TextButton(onClick = { sync.closeOnboarding() }) { Text(tr("Cerrar", "Close"), color = AccentCyan) } }
         )
     }
 }
@@ -227,10 +227,10 @@ private fun ServerUrlDialog(current: String, onSave: (String) -> String?, onDism
     val check = ServerUrl.validate(if (url == "https://") "" else url, allowInsecureLocal = BuildConfig.DEBUG)
     AlertDialog(
         onDismissRequest = onDismiss, containerColor = SurfaceDark,
-        title = { Text("Servidor", color = AccentWhite, fontWeight = FontWeight.Bold) },
+        title = { Text(tr("Servidor", "Server"), color = AccentWhite, fontWeight = FontWeight.Bold) },
         text = {
             Column {
-                Text("Dirección de tu servidor GymFlow (por ejemplo https://gym.tudominio.com). Déjalo vacío para no sincronizar. Al cambiar de servidor, este móvil deberá incorporarse de nuevo.", color = TextSecondary, fontSize = 13.sp)
+                Text(tr("Dirección de tu servidor GymFlow (por ejemplo https://gym.tudominio.com). Déjalo vacío para no sincronizar. Al cambiar de servidor, este móvil deberá incorporarse de nuevo.", "Address of your GymFlow server (for example https://gym.yourdomain.com). Leave it empty to not sync. If you change server, this phone must be onboarded again."), color = TextSecondary, fontSize = 13.sp)
                 Spacer(Modifier.height(12.dp))
                 OutlinedTextField(
                     value = url, onValueChange = { url = it.trim(); saveError = null }, singleLine = true,
@@ -241,36 +241,36 @@ private fun ServerUrlDialog(current: String, onSave: (String) -> String?, onDism
                 )
             }
         },
-        confirmButton = { TextButton(onClick = { saveError = onSave(if (url == "https://") "" else url) }, enabled = check.ok) { Text("Guardar", color = AccentCyan) } },
-        dismissButton = { TextButton(onClick = onDismiss) { Text("Cancelar", color = TextSecondary) } }
+        confirmButton = { TextButton(onClick = { saveError = onSave(if (url == "https://") "" else url) }, enabled = check.ok) { Text(tr("Guardar", "Save"), color = AccentCyan) } },
+        dismissButton = { TextButton(onClick = onDismiss) { Text(tr("Cancelar", "Cancel"), color = TextSecondary) } }
     )
 }
 
 private fun statusText(state: SyncState, pending: Int, configured: Boolean, onboarded: Boolean): String {
-    if (!configured) return "Tus datos solo están en este móvil"
-    val pendingText = if (pending > 0) " · $pending cambios pendientes" else ""
+    if (!configured) return tr("Tus datos solo están en este móvil", "Your data is only on this phone")
+    val pendingText = if (pending > 0) tr(" · $pending cambios pendientes", " · $pending pending changes") else ""
     val time = { at: Long -> DateFormat.getTimeInstance(DateFormat.SHORT).format(Date(at)) }
-    if (!onboarded) return "Pendiente de incorporar$pendingText"
+    if (!onboarded) return tr("Pendiente de incorporar$pendingText", "Onboarding pending$pendingText")
     return when (state) {
-        SyncState.Idle -> "Pendiente de sincronizar$pendingText"
-        SyncState.Running -> "Sincronizando…"
-        SyncState.NeedsOnboarding -> "Pendiente de incorporar$pendingText"
-        is SyncState.Done -> "Sincronizado a las ${time(state.at)}$pendingText" + (if (state.oversized > 0) " · ${state.oversized} elemento(s) demasiado grandes no se sincronizaron" else "")
-        is SyncState.Failed -> "Error a las ${time(state.at)}: ${state.message}"
+        SyncState.Idle -> tr("Pendiente de sincronizar$pendingText", "Sync pending$pendingText")
+        SyncState.Running -> tr("Sincronizando…", "Syncing…")
+        SyncState.NeedsOnboarding -> tr("Pendiente de incorporar$pendingText", "Onboarding pending$pendingText")
+        is SyncState.Done -> tr("Sincronizado a las ${time(state.at)}$pendingText", "Synced at ${time(state.at)}$pendingText") + (if (state.oversized > 0) tr(" · ${state.oversized} elemento(s) demasiado grandes no se sincronizaron", " · ${state.oversized} item(s) too large were not synced") else "")
+        is SyncState.Failed -> tr("Error a las ${time(state.at)}: ${state.message}", "Error at ${time(state.at)}: ${state.message}")
     }
 }
 
 private fun errorLabel(kind: String) = when (kind) {
-    "NETWORK" -> "sin conexión"; "SERVER" -> "servidor"; "AUTH" -> "sesión"; "IDENTITY" -> "cuenta"; "REJECTED" -> "datos rechazados"; else -> kind
+    "NETWORK" -> tr("sin conexión", "offline"); "SERVER" -> tr("servidor", "server"); "AUTH" -> tr("sesión", "session"); "IDENTITY" -> tr("cuenta", "account"); "REJECTED" -> tr("datos rechazados", "data rejected"); else -> kind
 }
 
 private fun kindLabel(table: String) = when (table) {
-    "workouts" -> "Entrenamiento"; "routines" -> "Rutina"; "exercises" -> "Ejercicio"; "body_measurements" -> "Medida"; "schedules" -> "Programación"; "achievements" -> "Logro"; else -> table
+    "workouts" -> tr("Entrenamiento", "Workout"); "routines" -> tr("Rutina", "Routine"); "exercises" -> tr("Ejercicio", "Exercise"); "body_measurements" -> tr("Medida", "Measurement"); "schedules" -> tr("Programación", "Schedule"); "achievements" -> tr("Logro", "Achievement"); else -> table
 }
 
 private fun reasonLabel(r: ConflictReason) = when (r) {
-    ConflictReason.BOTH_CHANGED -> "Cambiado en este móvil y en otro"
-    ConflictReason.DELETED_REMOTELY -> "Borrado en otro dispositivo, pero lo editaste aquí"
-    ConflictReason.DELETED_LOCALLY -> "Borrado aquí, pero existe en el servidor"
-    ConflictReason.FIRST_SYNC -> "Distinto en este móvil y en el servidor"
+    ConflictReason.BOTH_CHANGED -> tr("Cambiado en este móvil y en otro", "Changed on this phone and on another")
+    ConflictReason.DELETED_REMOTELY -> tr("Borrado en otro dispositivo, pero lo editaste aquí", "Deleted on another device, but you edited it here")
+    ConflictReason.DELETED_LOCALLY -> tr("Borrado aquí, pero existe en el servidor", "Deleted here, but it exists on the server")
+    ConflictReason.FIRST_SYNC -> tr("Distinto en este móvil y en el servidor", "Different on this phone and on the server")
 }

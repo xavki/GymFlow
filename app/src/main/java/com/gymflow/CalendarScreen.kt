@@ -723,13 +723,13 @@ fun buildCalendarCells(year: Int, month: Int): List<Long> {
 /** Nombre del día de semana usando strings localizados (solo para uso en funciones puras — 
  *  debe llamarse desde un contexto que ya tenga el locale correcto). */
 fun weekDayName(calDay: Int): String = when (calDay) {
-    Calendar.MONDAY    -> "lunes"
-    Calendar.TUESDAY   -> "martes"
-    Calendar.WEDNESDAY -> "miércoles"
-    Calendar.THURSDAY  -> "jueves"
-    Calendar.FRIDAY    -> "viernes"
-    Calendar.SATURDAY  -> "sábado"
-    Calendar.SUNDAY    -> "domingo"
+    Calendar.MONDAY    -> tr("lunes", "Monday")
+    Calendar.TUESDAY   -> tr("martes", "Tuesday")
+    Calendar.WEDNESDAY -> tr("miércoles", "Wednesday")
+    Calendar.THURSDAY  -> tr("jueves", "Thursday")
+    Calendar.FRIDAY    -> tr("viernes", "Friday")
+    Calendar.SATURDAY  -> tr("sábado", "Saturday")
+    Calendar.SUNDAY    -> tr("domingo", "Sunday")
     else               -> "?"
 }
 

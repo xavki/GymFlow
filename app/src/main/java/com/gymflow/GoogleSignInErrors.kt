@@ -43,22 +43,22 @@ object GoogleSignInErrors {
     /** Mensaje para el usuario, en español. */
     fun message(failure: GoogleSignInFailure): String = when (failure) {
         GoogleSignInFailure.CANCELLED ->
-            "Has cancelado el inicio de sesión con Google."
+            tr("Has cancelado el inicio de sesión con Google.", "You cancelled the Google sign-in.")
         GoogleSignInFailure.NO_CREDENTIAL ->
-            "Google no ha devuelto una credencial utilizable. Vuelve a intentarlo."
+            tr("Google no ha devuelto una credencial utilizable. Vuelve a intentarlo.", "Google didn't return a usable credential. Try again.")
         GoogleSignInFailure.PROVIDER_MISSING ->
-            "Falta el servicio de credenciales de Google. " +
-                "Actualiza Google Play Services desde Play Store y prueba de nuevo."
+            tr("Falta el servicio de credenciales de Google. ", "The Google credential service is missing. ") +
+                tr("Actualiza Google Play Services desde Play Store y prueba de nuevo.", "Update Google Play Services from the Play Store and try again.")
         GoogleSignInFailure.UNSUPPORTED ->
-            "Este móvil no admite el inicio de sesión con Google. Usa tu correo y contraseña."
+            tr("Este móvil no admite el inicio de sesión con Google. Usa tu correo y contraseña.", "This phone doesn't support Google sign-in. Use your email and password.")
         GoogleSignInFailure.INTERRUPTED ->
-            "El inicio de sesión se interrumpió. Inténtalo de nuevo."
+            tr("El inicio de sesión se interrumpió. Inténtalo de nuevo.", "Sign-in was interrupted. Try again.")
         GoogleSignInFailure.INVALID_RESPONSE ->
-            "Google devolvió una respuesta que la app no reconoce. " +
-                "Actualiza Google Play Services y prueba de nuevo."
+            tr("Google devolvió una respuesta que la app no reconoce. ", "Google returned a response the app doesn't recognize. ") +
+                tr("Actualiza Google Play Services y prueba de nuevo.", "Update Google Play Services and try again.")
         GoogleSignInFailure.UNKNOWN ->
-            "No se pudo iniciar sesión con Google. Inténtalo de nuevo; si sigue fallando, " +
-                "revisa que la firma de la app esté registrada en Firebase."
+            tr("No se pudo iniciar sesión con Google. Inténtalo de nuevo; si sigue fallando, ", "Couldn't sign in with Google. Try again; if it keeps failing, ") +
+                tr("revisa que la firma de la app esté registrada en Firebase.", "check that the app signature is registered in Firebase.")
     }
 
     /** Línea de log: solo el código fijo, nunca datos de la excepción. Es la que usa la app. */

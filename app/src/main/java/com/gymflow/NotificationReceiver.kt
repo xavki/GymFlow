@@ -12,7 +12,7 @@ class NotificationReceiver : BroadcastReceiver() {
 
     override fun onReceive(context: Context, intent: Intent) {
         val scheduleId     = intent.getStringExtra("schedule_id") ?: return
-        val routineName    = intent.getStringExtra("routine_name") ?: "Tu rutina"
+        val routineName    = intent.getStringExtra("routine_name") ?: tr("Tu rutina", "Your routine")
         val recurrenceType = intent.getStringExtra("recurrence_type") ?: RecurrenceType.ONCE
         val intervalDays   = intent.getIntExtra("interval_days", 1)
         val weekDay        = intent.getIntExtra("week_day", 2)
@@ -56,10 +56,10 @@ class NotificationReceiver : BroadcastReceiver() {
 
         val notification = NotificationCompat.Builder(context, NotificationHelper.CHANNEL_ID)
             .setSmallIcon(android.R.drawable.ic_popup_reminder)
-            .setContentTitle("¡Hora de entrenar! 💪")
-            .setContentText("Tienes programada: $routineName")
+            .setContentTitle(tr("¡Hora de entrenar! 💪", "Time to train! 💪"))
+            .setContentText(tr("Tienes programada: $routineName", "Scheduled: $routineName"))
             .setStyle(NotificationCompat.BigTextStyle()
-                .bigText("Tienes programada: $routineName\nAbre GymFlow para empezar."))
+                .bigText(tr("Tienes programada: $routineName\nAbre GymFlow para empezar.", "Scheduled: $routineName\nOpen GymFlow to start.")))
             .setPriority(NotificationCompat.PRIORITY_HIGH)
             .setAutoCancel(true)
             .setContentIntent(pendingOpen)

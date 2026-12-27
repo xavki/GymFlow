@@ -80,9 +80,9 @@ fun ShareWorkoutDialog(
 
                         // Stats
                         Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                            ShareStatChip("⏱️", "${minutes}min", "Duración", Modifier.weight(1f))
-                            ShareStatChip("🏋️", "${summary.totalSets}", "Series", Modifier.weight(1f))
-                            ShareStatChip("🔥", "${summary.totalVolume} kg", "Volumen", Modifier.weight(1f))
+                            ShareStatChip("⏱️", "${minutes}min", tr("Duración", "Duration"), Modifier.weight(1f))
+                            ShareStatChip("🏋️", "${summary.totalSets}", tr("Series", "Sets"), Modifier.weight(1f))
+                            ShareStatChip("🔥", "${summary.totalVolume} kg", tr("Volumen", "Volume"), Modifier.weight(1f))
                         }
 
                         Spacer(Modifier.height(16.dp))
@@ -111,7 +111,7 @@ fun ShareWorkoutDialog(
                             }
                         }
                         if (summary.exercises.size > 5) {
-                            Text("+ ${summary.exercises.size - 5} ejercicios más", color = TextSecondary, fontSize = 11.sp)
+                            Text(tr("+ ${summary.exercises.size - 5} ejercicios más", "+ ${summary.exercises.size - 5} more exercises"), color = TextSecondary, fontSize = 11.sp)
                         }
 
                         Spacer(Modifier.height(16.dp))
@@ -181,9 +181,9 @@ fun shareWorkoutAsText(context: Context, summary: WorkoutSummaryData) {
     sb.appendLine("💪 GymFlow — ${summary.routineName}")
     sb.appendLine("📅 ${sdf.format(Date())}")
     sb.appendLine()
-    sb.appendLine("⏱️ Duración: ${summary.durationSeconds / 60} min")
-    sb.appendLine("🏋️ Series: ${summary.totalSets}")
-    sb.appendLine("🔥 Volumen: ${summary.totalVolume} kg")
+    sb.appendLine(tr("⏱️ Duración: ${summary.durationSeconds / 60} min", "⏱️ Duration: ${summary.durationSeconds / 60} min"))
+    sb.appendLine(tr("🏋️ Series: ${summary.totalSets}", "🏋️ Sets: ${summary.totalSets}"))
+    sb.appendLine(tr("🔥 Volumen: ${summary.totalVolume} kg", "🔥 Volume: ${summary.totalVolume} kg"))
     sb.appendLine()
     summary.exercises.forEach { ex ->
         val completed = ex.sets.filter { it.isCompleted || it.weight > 0 }
@@ -195,11 +195,11 @@ fun shareWorkoutAsText(context: Context, summary: WorkoutSummaryData) {
         }
     }
     sb.appendLine()
-    sb.appendLine("Entrenado con GymFlow 🚀")
+    sb.appendLine(tr("Entrenado con GymFlow 🚀", "Trained with GymFlow 🚀"))
 
     val intent = Intent(Intent.ACTION_SEND).apply {
         type = "text/plain"
         putExtra(Intent.EXTRA_TEXT, sb.toString())
     }
-    context.startActivity(Intent.createChooser(intent, "Compartir entrenamiento"))
+    context.startActivity(Intent.createChooser(intent, tr("Compartir entrenamiento", "Share workout")))
 }

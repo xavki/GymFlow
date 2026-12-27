@@ -104,18 +104,18 @@ fun ExerciseProgressScreen(
                     val best = history.maxByOrNull { it.maxWeight }
                     val bestORM = history.maxByOrNull { it.estimatedOneRM }
                     Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                        ExerciseStatCard("Mejor peso", fmtKg(best?.maxWeight ?: 0.0), "🏋️", AccentCyan, Modifier.weight(1f))
-                        ExerciseStatCard("1RM est.", "${bestORM?.estimatedOneRM?.roundToInt() ?: 0} kg", "⚡", Gold, Modifier.weight(1f))
-                        ExerciseStatCard("Sesiones", "${history.size}", "📅", Success, Modifier.weight(1f))
+                        ExerciseStatCard(tr("Mejor peso", "Best weight"), fmtKg(best?.maxWeight ?: 0.0), "🏋️", AccentCyan, Modifier.weight(1f))
+                        ExerciseStatCard(tr("1RM est.", "Est. 1RM"), "${bestORM?.estimatedOneRM?.roundToInt() ?: 0} kg", "⚡", Gold, Modifier.weight(1f))
+                        ExerciseStatCard(tr("Sesiones", "Sessions"), "${history.size}", "📅", Success, Modifier.weight(1f))
                     }
                 }
 
                 // ── Selector de métrica ────────────────────────────────────
                 item {
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        MetricChip("Peso",   metric == ExerciseMetric.WEIGHT) { metric = ExerciseMetric.WEIGHT }
+                        MetricChip(tr("Peso", "Weight"),   metric == ExerciseMetric.WEIGHT) { metric = ExerciseMetric.WEIGHT }
                         MetricChip("1RM",    metric == ExerciseMetric.ORM)    { metric = ExerciseMetric.ORM }
-                        MetricChip("Volumen",metric == ExerciseMetric.VOLUME) { metric = ExerciseMetric.VOLUME }
+                        MetricChip(tr("Volumen", "Volume"),metric == ExerciseMetric.VOLUME) { metric = ExerciseMetric.VOLUME }
                     }
                 }
 
@@ -127,7 +127,7 @@ fun ExerciseProgressScreen(
                 // ── Tabla de sesiones ──────────────────────────────────────
                 item {
                     Text(
-                        "HISTORIAL",
+                        tr("HISTORIAL", "HISTORY"),
                         color = TextSecondary,
                         fontSize = 11.sp,
                         fontWeight = FontWeight.Black,
@@ -211,9 +211,9 @@ private fun ExerciseLineChart(history: List<ExerciseDataPoint>, metric: Exercise
     ) {
         Column(modifier = Modifier.padding(16.dp)) {
             val metricLabel = when (metric) {
-                ExerciseMetric.WEIGHT -> "Peso máximo"
-                ExerciseMetric.ORM    -> "1RM estimado"
-                ExerciseMetric.VOLUME -> "Volumen total"
+                ExerciseMetric.WEIGHT -> tr("Peso máximo", "Max weight")
+                ExerciseMetric.ORM    -> tr("1RM estimado", "Estimated 1RM")
+                ExerciseMetric.VOLUME -> tr("Volumen total", "Total volume")
             }
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text(metricLabel, color = TextSecondary, fontSize = 11.sp, fontWeight = FontWeight.Black, letterSpacing = 1.sp, modifier = Modifier.weight(1f))

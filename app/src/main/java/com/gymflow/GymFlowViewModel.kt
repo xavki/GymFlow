@@ -176,16 +176,16 @@ class GymFlowViewModel(
     fun importLegacyFirestore() {
         val uid = auth.currentUser?.uid ?: return
         val token = sessions.capture(uid) ?: return           // cuenta + generación de sesión de ESTE momento
-        legacyImportState = "Importando…"
+        legacyImportState = tr("Importando…", "Importing…")
         viewModelScope.launch {
             val out = FirestoreImporter.importUserDataWithConsent(appContext, repo, db, uid, FirestoreImporter.LegacyConsent.grant(uid)) {
                 sessions.isCurrent(token, auth.currentUser?.uid)       // UID Y generación: detecta también A→B→A
             }
             loadAll()
             legacyImportState = when {
-                !out.complete -> "No se pudo completar. Lo que ya se había añadido se conserva (sin duplicados) y puedes reintentar para terminar."
-                out.collisions.isNotEmpty() -> "Datos antiguos importados, salvo ${out.collisions.size} registro(s) cuyo identificador ya pertenece a otra cuenta de este móvil (no se tocaron)."
-                else -> "Datos antiguos importados."
+                !out.complete -> tr("No se pudo completar. Lo que ya se había añadido se conserva (sin duplicados) y puedes reintentar para terminar.", "Couldn't finish. What was already added is kept (no duplicates) and you can retry to finish.")
+                out.collisions.isNotEmpty() -> tr("Datos antiguos importados, salvo ${out.collisions.size} registro(s) cuyo identificador ya pertenece a otra cuenta de este móvil (no se tocaron).", "Old data imported, except ${out.collisions.size} record(s) whose identifier already belongs to another account on this phone (left untouched).")
+                else -> tr("Datos antiguos importados.", "Old data imported.")
             }
         }
     }
@@ -225,11 +225,11 @@ class GymFlowViewModel(
     fun syncNow() {
         viewModelScope.launch {
             try {
-                if (SyncManager.syncNow(appContext) == null) errorMessage = "Configura antes la dirección del servidor"
+                if (SyncManager.syncNow(appContext) == null) errorMessage = tr("Configura antes la dirección del servidor", "Set the server address first")
             } catch (e: kotlinx.coroutines.CancellationException) {
                 throw e
             } catch (e: Exception) {
-                errorMessage = "No se pudo sincronizar. No se ha perdido ningún dato."
+                errorMessage = tr("No se pudo sincronizar. No se ha perdido ningún dato.", "Couldn't sync. No data was lost.")
             }
         }
     }
@@ -238,14 +238,14 @@ class GymFlowViewModel(
     fun createPairingCode(onResult: (String?) -> Unit) {
         val api = SyncManager.api(appContext, auth.currentUser?.uid ?: return onResult(null)) ?: return onResult(null)
         viewModelScope.launch {
-            onResult(try { api.pairingCode().code } catch (e: Exception) { errorMessage = "No se pudo pedir el código: ${e.message}"; null })
+            onResult(try { api.pairingCode().code } catch (e: Exception) { errorMessage = tr("No se pudo pedir el código: ${e.message}", "Couldn't get the code: ${e.message}"); null })
         }
     }
 
     fun revokePanels(onResult: (Int?) -> Unit) {
         val api = SyncManager.api(appContext, auth.currentUser?.uid ?: return onResult(null)) ?: return onResult(null)
         viewModelScope.launch {
-            onResult(try { api.revokePanels().revoked } catch (e: Exception) { errorMessage = "No se pudo desvincular: ${e.message}"; null })
+            onResult(try { api.revokePanels().revoked } catch (e: Exception) { errorMessage = tr("No se pudo desvincular: ${e.message}", "Couldn't unlink: ${e.message}"); null })
         }
     }
 
@@ -482,7 +482,7 @@ class GymFlowViewModel(
             try {
                 repo.saveWorkout(user.uid, routine, routineId = routine.id, workoutId = workoutId, startedAt = startedAt)
             } catch (e: Exception) {
-                errorMessage = "No se pudo guardar el entreno. Sigue en el móvil y se guardará al volver a abrir la app."
+                errorMessage = tr("No se pudo guardar el entreno. Sigue en el móvil y se guardará al volver a abrir la app.", "Couldn't save the workout. It stays on the phone and will be saved when you reopen the app.")
                 return@launch
             }
             draftStore.removePendingFinish(workoutId)
@@ -538,7 +538,7 @@ class GymFlowViewModel(
                 scheduledRoutines.add(s)
                 NotificationHelper.scheduleAlarm(context, s)
             } catch (e: Exception) {
-                errorMessage = "Error al guardar la programación"
+                errorMessage = tr("Error al guardar la programación", "Error saving the schedule")
             }
         }
     }
@@ -552,7 +552,7 @@ class GymFlowViewModel(
                 scheduledRoutines.removeAll { it.id == schedule.id }
                 NotificationHelper.cancelAlarm(context, schedule)
             } catch (e: Exception) {
-                errorMessage = "Error al eliminar la programación"
+                errorMessage = tr("Error al eliminar la programación", "Error deleting the schedule")
             }
         }
     }
@@ -596,7 +596,7 @@ class GymFlowViewModel(
         }.toMutableList()
         val copy = routine.copy(
             id        = java.util.UUID.randomUUID().toString(),
-            name      = "${routine.name} (copia)",
+            name      = tr("${routine.name} (copia)", "${routine.name} (copy)"),
             exercises = copiedExercises
         )
         syncRoutine(copy)
@@ -611,7 +611,7 @@ class GymFlowViewModel(
                 changed()
                 reloadRoutines(user.uid)
             } catch (e: Exception) {
-                errorMessage = if (delete) "Error al borrar" else "Error al guardar"
+                errorMessage = if (delete) tr("Error al borrar", "Error deleting") else tr("Error al guardar", "Error saving")
             }
         }
     }
@@ -831,7 +831,7 @@ class GymFlowViewModel(
                 }
                 true
             } catch (e: Exception) {
-                errorMessage = "Error al exportar: ${e.message}"
+                errorMessage = tr("Error al exportar: ${e.message}", "Export error: ${e.message}")
                 false
             }
             onDone(ok)

@@ -39,8 +39,8 @@ object RestAlert {
 
     fun createChannel(context: Context) {
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O) return
-        val channel = NotificationChannel(CHANNEL_ID, "Fin del descanso", NotificationManager.IMPORTANCE_HIGH).apply {
-            description = "Avisa cuando termina el descanso entre series"
+        val channel = NotificationChannel(CHANNEL_ID, tr("Fin del descanso", "Rest over"), NotificationManager.IMPORTANCE_HIGH).apply {
+            description = tr("Avisa cuando termina el descanso entre series", "Tells you when the rest between sets ends")
             setSound(RingtoneManager.getDefaultUri(RingtoneManager.TYPE_NOTIFICATION), audio)
             enableVibration(true)
             vibrationPattern = longArrayOf(0, 200, 100, 200, 100, 400)
@@ -96,8 +96,8 @@ object RestAlert {
         )
         val notification = NotificationCompat.Builder(context, CHANNEL_ID)
             .setSmallIcon(android.R.drawable.ic_lock_idle_alarm)
-            .setContentTitle("Descanso terminado")
-            .setContentText("Siguiente serie cuando quieras")
+            .setContentTitle(tr("Descanso terminado", "Rest over"))
+            .setContentText(tr("Siguiente serie cuando quieras", "Next set whenever you like"))
             .setCategory(NotificationCompat.CATEGORY_ALARM)
             .setPriority(NotificationCompat.PRIORITY_HIGH)
             .setAutoCancel(true)

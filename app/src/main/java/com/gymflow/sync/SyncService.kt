@@ -34,7 +34,7 @@ data class SyncStatus(val configured: Boolean, val onboarded: Boolean, val lastS
 /** Orquesta importación JSON, incorporación inicial y resolución de conflictos sobre Room. Toda la lógica de decisión vive en :syncCore. */
 object SyncService {
 
-    class NoSessionException : Exception("Inicia sesión para continuar.")
+    class NoSessionException : Exception(tr("Inicia sesión para continuar.", "Sign in to continue."))
 
     private fun uid(): String = SyncManager.currentUid() ?: throw NoSessionException()
 
@@ -66,7 +66,7 @@ object SyncService {
     }
 
     private fun readBounded(ctx: Context, uri: Uri, max: Int): ByteArray {
-        val input = ctx.contentResolver.openInputStream(uri) ?: throw ImportFileException(ImportError.NOT_JSON, "No se pudo abrir el archivo")
+        val input = ctx.contentResolver.openInputStream(uri) ?: throw ImportFileException(ImportError.NOT_JSON, tr("No se pudo abrir el archivo", "Couldn't open the file"))
         input.use {
             val out = ByteArrayOutputStream()
             val buf = ByteArray(16 * 1024)
@@ -75,7 +75,7 @@ object SyncService {
                 val n = it.read(buf)
                 if (n < 0) break
                 total += n
-                if (total > max) throw ImportFileException(ImportError.TOO_LARGE, "El archivo supera ${max / 1_000_000} MB")
+                if (total > max) throw ImportFileException(ImportError.TOO_LARGE, tr("El archivo supera ${max / 1_000_000} MB", "The file is larger than ${max / 1_000_000} MB"))
                 out.write(buf, 0, n)
             }
             return out.toByteArray()
@@ -84,13 +84,13 @@ object SyncService {
 
     // ───────────── incorporación inicial ─────────────
 
-    private fun syncStore(ctx: Context): RoomSyncStore = SyncManager.store(ctx) ?: throw IllegalStateException("Configura el servidor e inicia sesión")
+    private fun syncStore(ctx: Context): RoomSyncStore = SyncManager.store(ctx) ?: throw IllegalStateException(tr("Configura el servidor e inicia sesión", "Set up the server and sign in"))
 
     /** SOLO LEE (local y servidor) y prepara la vista previa. No cambia nada, no sube nada. */
     suspend fun prepareOnboarding(ctx: Context): OnboardingPlan {
         val store = syncStore(ctx)
         val uid = SyncManager.currentUid() ?: throw NoSessionException()
-        val api = SyncManager.api(ctx, uid) ?: throw IllegalStateException("Configura el servidor e inicia sesión")
+        val api = SyncManager.api(ctx, uid) ?: throw IllegalStateException(tr("Configura el servidor e inicia sesión", "Set up the server and sign in"))
         return Onboarding.prepare(store, api)
     }
 
@@ -116,13 +116,13 @@ object SyncService {
     suspend fun saveRawBackup(ctx: Context, target: Uri) {
         val bytes = BackupFormat.serialize(syncStore(ctx).transaction { records() })
         withContext(Dispatchers.IO) {
-            ctx.contentResolver.openOutputStream(target, "wt")?.use { it.write(bytes) } ?: error("No se pudo abrir el destino")
+            ctx.contentResolver.openOutputStream(target, "wt")?.use { it.write(bytes) } ?: error(tr("No se pudo abrir el destino", "Couldn't open the destination"))
         }
     }
 
     /** Aplica la incorporación solo con copia recuperable verificada y confirmación expresa de la copia externa. */
     suspend fun onboard(ctx: Context, plan: OnboardingPlan, copySavedOutsidePhone: Boolean): OnboardingResult {
-        if (!copySavedOutsidePhone) throw OnboardingBlockedException("Confirma que has guardado una copia fuera del móvil.")
+        if (!copySavedOutsidePhone) throw OnboardingBlockedException(tr("Confirma que has guardado una copia fuera del móvil.", "Confirm that you saved a copy outside the phone."))
         val result = Onboarding.apply(syncStore(ctx), plan, makeVerifiedBackup(ctx))
         DataEvents.notifyChanged()
         SyncManager.schedule(ctx)

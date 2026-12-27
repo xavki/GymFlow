@@ -197,15 +197,15 @@ fun WorkoutScreen(
                 actions = {
                     RestChip(viewModel) { showRestTimer = true }
                     var confirmDiscard by remember { mutableStateOf(false) }
-                    IconButton(onClick = { confirmDiscard = true }) { Icon(Icons.Default.DeleteOutline, "Descartar entreno", tint = TextSecondary) }
+                    IconButton(onClick = { confirmDiscard = true }) { Icon(Icons.Default.DeleteOutline, tr("Descartar entreno", "Discard workout"), tint = TextSecondary) }
                     if (confirmDiscard) {
                         AlertDialog(
                             onDismissRequest = { confirmDiscard = false },
                             containerColor = SurfaceDark,
-                            title = { Text("¿Descartar el entreno?", color = TextPrimary, fontWeight = FontWeight.Bold) },
-                            text = { Text("No se guardará nada de esta sesión.", color = TextSecondary) },
-                            confirmButton = { TextButton(onClick = { confirmDiscard = false; viewModel.discardWorkout(); onMinimize() }) { Text("Descartar", color = AccentRed, fontWeight = FontWeight.Bold) } },
-                            dismissButton = { TextButton(onClick = { confirmDiscard = false }) { Text("Seguir entrenando", color = AccentCyan) } }
+                            title = { Text(tr("¿Descartar el entreno?", "Discard the workout?"), color = TextPrimary, fontWeight = FontWeight.Bold) },
+                            text = { Text(tr("No se guardará nada de esta sesión.", "Nothing from this session will be saved."), color = TextSecondary) },
+                            confirmButton = { TextButton(onClick = { confirmDiscard = false; viewModel.discardWorkout(); onMinimize() }) { Text(tr("Descartar", "Discard"), color = AccentRed, fontWeight = FontWeight.Bold) } },
+                            dismissButton = { TextButton(onClick = { confirmDiscard = false }) { Text(tr("Seguir entrenando", "Keep training"), color = AccentCyan) } }
                         )
                     }
                     TextButton(onClick = onFinish) { Text(stringResource(R.string.workout_finish), color = AccentCyan, fontWeight = FontWeight.Black) }
@@ -273,7 +273,7 @@ fun WorkoutScreen(
                                 if (viewModel.restStatus == RestTimer.Status.IDLE || viewModel.restStatus == RestTimer.Status.FINISHED) viewModel.startRest()
                                 showRestTimer = true
                             }) {
-                                Icon(Icons.Default.Timer, "Descanso", tint = AccentCyan)
+                                Icon(Icons.Default.Timer, tr("Descanso", "Rest"), tint = AccentCyan)
                             }
                             IconButton(onClick = { onInfoClick(ex) }) {
                                 Icon(Icons.Outlined.Info, null, tint = AccentCyan)
@@ -294,8 +294,8 @@ fun WorkoutScreen(
                         OutlinedTextField(
                             value = notesText,
                             onValueChange = { notesText = it; ex.notes = it; viewModel.saveDraftSoon() },
-                            label = { Text("📝 Notas", fontSize = 11.sp) },
-                            placeholder = { Text("Técnica, sensaciones...", fontSize = 11.sp, color = TextSecondary.copy(alpha = 0.4f)) },
+                            label = { Text(tr("📝 Notas", "📝 Notes"), fontSize = 11.sp) },
+                            placeholder = { Text(tr("Técnica, sensaciones...", "Technique, how it felt..."), fontSize = 11.sp, color = TextSecondary.copy(alpha = 0.4f)) },
                             modifier = Modifier.fillMaxWidth(),
                             singleLine = true,
                             shape = RoundedCornerShape(12.dp),
@@ -316,7 +316,7 @@ fun WorkoutScreen(
                             Row(verticalAlignment = Alignment.CenterVertically) {
                                 Icon(Icons.Default.History, null, tint = TextSecondary, modifier = Modifier.size(12.dp))
                                 Spacer(Modifier.width(4.dp))
-                                Text("Última sesión: ", color = TextSecondary, fontSize = 11.sp)
+                                Text(tr("Última sesión: ", "Last session: "), color = TextSecondary, fontSize = 11.sp)
                                 lastSessionSets.take(3).forEachIndexed { i, s ->
                                     if (i > 0) Text(" · ", color = TextSecondary, fontSize = 11.sp)
                                     Text("${fmtPrev(s.weight)}×${s.repetitions}", color = AccentCyan.copy(alpha = 0.7f), fontSize = 11.sp, fontWeight = FontWeight.Bold)
@@ -357,9 +357,9 @@ fun WorkoutScreen(
                             modifier = Modifier.fillMaxWidth().padding(vertical = 4.dp)
                                 .semantics(mergeDescendants = false) {
                                     contentDescription = buildString {
-                                        append(if (isWarmup) "Calentamiento" else "Serie ${index + 1}")
-                                        if (isCurrent) append(", serie actual")
-                                        if (set.isCompleted) append(", hecha")
+                                        append(if (isWarmup) tr("Calentamiento", "Warm-up") else tr("Serie ${index + 1}", "Set ${index + 1}"))
+                                        if (isCurrent) append(tr(", serie actual", ", current set"))
+                                        if (set.isCompleted) append(tr(", hecha", ", done"))
                                     }
                                 }
                         ) {
@@ -383,7 +383,7 @@ fun WorkoutScreen(
                                     modifier = Modifier
                                         .size(36.dp)
                                         .background(setTypeColor, CircleShape)
-                                        .clickable(onClickLabel = "Cambiar tipo de serie") { showSetTypePicker = true },
+                                        .clickable(onClickLabel = tr("Cambiar tipo de serie", "Change set type")) { showSetTypePicker = true },
                                     contentAlignment = Alignment.Center
                                 ) {
                                     Text(setTypeLabel, color = OnAccent, fontWeight = FontWeight.Bold, fontSize = 12.sp)
@@ -401,14 +401,14 @@ fun WorkoutScreen(
                                 }
                                 
                                 Spacer(Modifier.width(10.dp))
-                                Text(if (isWarmup) "Calentamiento" else "Serie ${index + 1}", color = TextPrimary, fontWeight = FontWeight.SemiBold, fontSize = 14.sp)
+                                Text(if (isWarmup) tr("Calentamiento", "Warm-up") else tr("Serie ${index + 1}", "Set ${index + 1}"), color = TextPrimary, fontWeight = FontWeight.SemiBold, fontSize = 14.sp)
                                 if (prev != null && !isCardio) {
-                                    Text("  ·  Anterior: ${fmtPrev(prev.weight)} × ${prev.repetitions}", color = TextSecondary, fontSize = 13.sp,
+                                    Text(tr("  ·  Anterior: ${fmtPrev(prev.weight)} × ${prev.repetitions}", "  ·  Previous: ${fmtPrev(prev.weight)} × ${prev.repetitions}"), color = TextSecondary, fontSize = 13.sp,
                                         maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
                                 } else Spacer(Modifier.weight(1f))
                                 if (currentSets.size > 1) {
                                     IconButton(onClick = { currentSets.remove(set) }) {
-                                        Icon(Icons.Default.RemoveCircleOutline, "Quitar serie", tint = AccentRed.copy(alpha = 0.7f))
+                                        Icon(Icons.Default.RemoveCircleOutline, tr("Quitar serie", "Remove set"), tint = AccentRed.copy(alpha = 0.7f))
                                     }
                                 }
                             }  // fin línea superior
@@ -522,7 +522,7 @@ fun WorkoutScreen(
                                         }
                                     },
                                     content = {
-                                        Icon(Icons.Default.Check, if (set.isCompleted) "Desmarcar serie" else "Marcar serie como hecha", modifier = Modifier.size(26.dp))
+                                        Icon(Icons.Default.Check, if (set.isCompleted) tr("Desmarcar serie", "Unmark set") else tr("Marcar serie como hecha", "Mark set as done"), modifier = Modifier.size(26.dp))
                                     }
                                 )
 
@@ -550,7 +550,7 @@ fun WorkoutScreen(
                                     Text("🏆", fontSize = 22.sp)
                                     Spacer(Modifier.width(10.dp))
                                     Column {
-                                        Text("NUEVO RÉCORD PERSONAL", color = Gold, fontSize = 10.sp, fontWeight = FontWeight.Black, letterSpacing = 1.sp)
+                                        Text(tr("NUEVO RÉCORD PERSONAL", "NEW PERSONAL RECORD"), color = Gold, fontSize = 10.sp, fontWeight = FontWeight.Black, letterSpacing = 1.sp)
                                         Text(prName, color = AccentWhite, fontSize = 14.sp, fontWeight = FontWeight.Bold)
                                     }
                                 }
@@ -664,7 +664,7 @@ fun RestChip(viewModel: GymFlowViewModel, onClick: () -> Unit) {
         onClick = onClick,
         shape = RoundedCornerShape(50),
         color = if (finished) AccentCyan else AccentCyan.copy(alpha = 0.14f),
-        modifier = Modifier.semantics { contentDescription = if (finished) "Descanso terminado" else "Descanso: ${viewModel.restSecondsLeft} segundos" }
+        modifier = Modifier.semantics { contentDescription = if (finished) tr("Descanso terminado", "Rest over") else tr("Descanso: ${viewModel.restSecondsLeft} segundos", "Rest: ${viewModel.restSecondsLeft} seconds") }
     ) {
         Row(Modifier.padding(horizontal = 12.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
             Icon(
@@ -673,7 +673,7 @@ fun RestChip(viewModel: GymFlowViewModel, onClick: () -> Unit) {
             )
             Spacer(Modifier.width(6.dp))
             Text(
-                if (finished) "¡Listo!" else fmtRest(viewModel.restSecondsLeft),
+                if (finished) tr("¡Listo!", "Go!") else fmtRest(viewModel.restSecondsLeft),
                 color = if (finished) OnAccent else AccentCyan, fontWeight = FontWeight.Bold, fontSize = 14.sp
             )
         }
@@ -701,13 +701,13 @@ fun RestTimerDialog(viewModel: GymFlowViewModel, onDismiss: () -> Unit) {
         text = {
             Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.fillMaxWidth()) {
                 Text(
-                    text = if (finished) "¡Descanso terminado!" else fmtRest(timeLeft),
+                    text = if (finished) tr("¡Descanso terminado!", "Rest over!") else fmtRest(timeLeft),
                     color = if (running && timeLeft <= 5) AccentRed else AccentCyan,
                     fontSize = if (finished) 26.sp else 56.sp,
                     fontWeight = FontWeight.Black,
                     modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite }
                 )
-                Text("Duración: ${fmtRest(viewModel.defaultRestSeconds)}", color = TextSecondary, fontSize = 13.sp)
+                Text(tr("Duración: ${fmtRest(viewModel.defaultRestSeconds)}", "Duration: ${fmtRest(viewModel.defaultRestSeconds)}"), color = TextSecondary, fontSize = 13.sp)
                 Spacer(Modifier.height(20.dp))
 
                 if (status == RestTimer.Status.IDLE || finished) {
@@ -719,7 +719,7 @@ fun RestTimerDialog(viewModel: GymFlowViewModel, onDismiss: () -> Unit) {
                     ) {
                         Icon(Icons.Default.PlayArrow, null)
                         Spacer(Modifier.width(8.dp))
-                        Text("Empezar descanso", fontWeight = FontWeight.Bold)
+                        Text(tr("Empezar descanso", "Start rest"), fontWeight = FontWeight.Bold)
                     }
                 } else {
                     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.Center, modifier = Modifier.fillMaxWidth()) {
@@ -734,7 +734,7 @@ fun RestTimerDialog(viewModel: GymFlowViewModel, onDismiss: () -> Unit) {
                             modifier = Modifier.size(60.dp),
                             colors = IconButtonDefaults.filledIconButtonColors(containerColor = AccentCyan, contentColor = OnAccent)
                         ) {
-                            Icon(if (running) Icons.Default.Pause else Icons.Default.PlayArrow, if (running) "Pausar" else "Reanudar", modifier = Modifier.size(30.dp))
+                            Icon(if (running) Icons.Default.Pause else Icons.Default.PlayArrow, if (running) tr("Pausar", "Pause") else tr("Reanudar", "Resume"), modifier = Modifier.size(30.dp))
                         }
                         Spacer(Modifier.width(14.dp))
                         FilledTonalButton(
@@ -753,7 +753,7 @@ fun RestTimerDialog(viewModel: GymFlowViewModel, onDismiss: () -> Unit) {
                         TextButton(onClick = { viewModel.cancelRest() }) {
                             Icon(Icons.Default.Close, null, tint = TextSecondary, modifier = Modifier.size(18.dp))
                             Spacer(Modifier.width(6.dp))
-                            Text("Cancelar", color = TextSecondary)
+                            Text(tr("Cancelar", "Cancel"), color = TextSecondary)
                         }
                     }
                 }

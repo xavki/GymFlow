@@ -60,7 +60,7 @@ private class MapColors(pal: AppPalette) {
 
 private const val GAP = 46f // separación entre figuras, en unidades del atlas
 
-private fun series(n: Int) = if (n == 1) "1 serie" else "$n series"
+private fun series(n: Int) = if (n == 1) tr("1 serie", "1 set") else tr("$n series", "$n sets")
 
 @Composable
 fun MuscleMapCard(history: List<WorkoutSession>, catalog: Map<String, Pair<String, String>>, contentKey: Long) {
@@ -103,8 +103,8 @@ fun MuscleMapCard(history: List<WorkoutSession>, catalog: Map<String, Pair<Strin
                 }
             }
             val extra = buildList {
-                if (activity.cardioSets > 0) add("Cardio: ${series(activity.cardioSets)} (no se dibuja)")
-                if (activity.unassignedSets > 0) add("Sin grupo muscular: ${series(activity.unassignedSets)}")
+                if (activity.cardioSets > 0) add(tr("Cardio: ${series(activity.cardioSets)} (no se dibuja)", "Cardio: ${series(activity.cardioSets)} (not drawn)"))
+                if (activity.unassignedSets > 0) add(tr("Sin grupo muscular: ${series(activity.unassignedSets)}", "No muscle group: ${series(activity.unassignedSets)}"))
             }
             if (extra.isNotEmpty()) {
                 Spacer(Modifier.height(4.dp))
@@ -118,12 +118,12 @@ fun MuscleMapCard(history: List<WorkoutSession>, catalog: Map<String, Pair<Strin
 @Composable
 private fun BodyFigures(activity: MuscleActivity, colors: MapColors, modifier: Modifier, cap: Dp) {
     val totalW = MuscleAtlas.WIDTH * 2 + GAP
-    val desc = MuscleActivity.GROUPS.joinToString { (id, name) -> "$name ${series(activity.sets[id] ?: 0)}" }
+    val desc = MuscleActivity.GROUPS.joinToString { (id, name) -> "${groupLabel(name)} ${series(activity.sets[id] ?: 0)}" }
     BoxWithConstraints(modifier, contentAlignment = Alignment.Center) {
         val h = min(maxWidth * (MuscleAtlas.HEIGHT / totalW), cap)
         val w = h * (totalW / MuscleAtlas.HEIGHT)
         Column(horizontalAlignment = Alignment.CenterHorizontally) {
-            Canvas(Modifier.size(w, h).semantics { contentDescription = "Mapa muscular, últimos 7 días: $desc" }) {
+            Canvas(Modifier.size(w, h).semantics { contentDescription = tr("Mapa muscular, últimos 7 días: $desc", "Muscle map, last 7 days: $desc") }) {
                 val s = size.height / MuscleAtlas.HEIGHT
                 scale(s, s, pivot = Offset.Zero) {
                     drawFigure(frontParts, activity, colors)
@@ -131,8 +131,8 @@ private fun BodyFigures(activity: MuscleActivity, colors: MapColors, modifier: M
                 }
             }
             Row(Modifier.width(w)) {
-                Text("Frontal", color = TextSecondary, fontSize = 12.sp, modifier = Modifier.weight(1f), textAlign = TextAlign.Center)
-                Text("Posterior", color = TextSecondary, fontSize = 12.sp, modifier = Modifier.weight(1f), textAlign = TextAlign.Center)
+                Text(tr("Frontal", "Front"), color = TextSecondary, fontSize = 12.sp, modifier = Modifier.weight(1f), textAlign = TextAlign.Center)
+                Text(tr("Posterior", "Back"), color = TextSecondary, fontSize = 12.sp, modifier = Modifier.weight(1f), textAlign = TextAlign.Center)
             }
         }
     }
@@ -161,7 +161,7 @@ private fun Legend(colors: MapColors) {
             LegendItem(colors.of(1f), stringResource(R.string.muscle_high))
         }
         Spacer(Modifier.height(4.dp))
-        Text("Color relativo al grupo con más series en estos 7 días.", color = TextSecondary, fontSize = 11.sp)
+        Text(tr("Color relativo al grupo con más series en estos 7 días.", "Color relative to the group with the most sets in these 7 days."), color = TextSecondary, fontSize = 11.sp)
     }
 }
 
@@ -186,7 +186,7 @@ private fun MuscleList(activity: MuscleActivity, colors: MapColors) {
                     Row(Modifier.weight(1f), verticalAlignment = Alignment.CenterVertically) {
                         Box(Modifier.size(10.dp).background(colors.of(activity.intensity[id] ?: 0f), CircleShape))
                         Spacer(Modifier.width(6.dp))
-                        Text(name, color = TextPrimary, fontSize = 13.sp, modifier = Modifier.weight(1f), maxLines = 1)
+                        Text(groupLabel(name), color = TextPrimary, fontSize = 13.sp, modifier = Modifier.weight(1f), maxLines = 1)
                         Text(if (n == 0) "—" else "$n", color = if (n == 0) TextSecondary else TextPrimary,
                             fontSize = 13.sp, fontWeight = if (n == 0) FontWeight.Normal else FontWeight.SemiBold)
                     }
@@ -194,6 +194,6 @@ private fun MuscleList(activity: MuscleActivity, colors: MapColors) {
                 if (pair.size == 1) Spacer(Modifier.weight(1f))
             }
         }
-        Text("Series por grupo (músculo principal de cada ejercicio).", color = TextSecondary, fontSize = 11.sp)
+        Text(tr("Series por grupo (músculo principal de cada ejercicio).", "Sets per group (main muscle of each exercise)."), color = TextSecondary, fontSize = 11.sp)
     }
 }

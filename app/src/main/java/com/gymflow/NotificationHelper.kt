@@ -12,7 +12,7 @@ import java.util.Calendar
 object NotificationHelper {
 
     const val CHANNEL_ID   = "gymflow_reminders"
-    const val CHANNEL_NAME = "Recordatorios de Rutina"
+    val CHANNEL_NAME: String get() = tr("Recordatorios de Rutina", "Routine reminders")
 
     // ── Canal de notificaciones (llamar en onCreate de MainActivity) ────────────
     fun createChannel(context: Context) {
@@ -22,7 +22,7 @@ object NotificationHelper {
                 CHANNEL_NAME,
                 NotificationManager.IMPORTANCE_HIGH
             ).apply {
-                description = "Avisos para tus rutinas programadas"
+                description = tr("Avisos para tus rutinas programadas", "Alerts for your scheduled routines")
                 enableVibration(true)
             }
             (context.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager)

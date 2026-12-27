@@ -42,7 +42,7 @@ class ImportSyncViewModel(app: Application) : AndroidViewModel(app) {
         generation++; ops.forEach { it.cancel() }; ops.clear()
         importUi = ImportUi.Idle; importChoices = ImportChoices(); onboardUi = OnboardUi.Idle; copySavedOutside = false
         status = SyncStatus(false, false, null, null, 0); conflicts = emptyList(); pendingLocalEditsFor = null; conflictsIdentity = null
-        message = "La cuenta cambió: se descartó la operación pendiente. No se modificó nada."
+        message = tr("La cuenta cambió: se descartó la operación pendiente. No se modificó nada.", "The account changed: the pending operation was discarded. Nothing was modified.")
     }
     init { FirebaseAuth.getInstance().addAuthStateListener(authListener) }
     override fun onCleared() { FirebaseAuth.getInstance().removeAuthStateListener(authListener); ops.forEach { it.cancel() }; super.onCleared() }
@@ -129,7 +129,7 @@ class ImportSyncViewModel(app: Application) : AndroidViewModel(app) {
 
     fun startOnboarding() {
         copySavedOutside = false
-        onboardUi = OnboardUi.Working("Comparando este móvil con el servidor… (solo lectura)")
+        onboardUi = OnboardUi.Working(tr("Comparando este móvil con el servidor… (solo lectura)", "Comparing this phone with the server… (read only)"))
         launchOp { current ->
             val r = try { OnboardUi.Review(SyncService.prepareOnboarding(getApplication())) } catch (e: CancellationException) { throw e } catch (e: Exception) { OnboardUi.Error(friendly(e)) }
             if (current()) onboardUi = r
@@ -138,13 +138,13 @@ class ImportSyncViewModel(app: Application) : AndroidViewModel(app) {
 
     fun saveExternalCopy(target: Uri) {
         viewModelScope.launch {
-            try { SyncService.saveRawBackup(getApplication(), target); message = "Copia guardada." } catch (e: Exception) { message = "No se pudo guardar la copia: ${friendly(e)}" }
+            try { SyncService.saveRawBackup(getApplication(), target); message = tr("Copia guardada.", "Copy saved.") } catch (e: Exception) { message = tr("No se pudo guardar la copia: ${friendly(e)}", "Couldn't save the copy: ${friendly(e)}") }
         }
     }
 
     fun confirmOnboarding() {
         val ui = onboardUi as? OnboardUi.Review ?: return
-        onboardUi = OnboardUi.Working("Creando y verificando la copia recuperable…")
+        onboardUi = OnboardUi.Working(tr("Creando y verificando la copia recuperable…", "Creating and checking the recovery copy…"))
         launchOp { current ->
             val r = try { OnboardUi.Done(SyncService.onboard(getApplication(), ui.plan, copySavedOutside)) } catch (e: CancellationException) { throw e } catch (e: Exception) { OnboardUi.Error(friendly(e)) }
             if (current()) { onboardUi = r; refresh() }
@@ -161,7 +161,7 @@ class ImportSyncViewModel(app: Application) : AndroidViewModel(app) {
     fun resolve(root: Key, keepLocal: Boolean, acknowledgeLocalEdits: Boolean = false) {
         val identity = conflictsIdentity
         launchOp { current ->
-            try { SyncService.resolve(getApplication(), root, keepLocal, acknowledgeLocalEdits, identity); pendingLocalEditsFor = null; message = if (keepLocal) "Se conserva la versión de este móvil." else "Se usa la versión del servidor (la tuya queda archivada)." }
+            try { SyncService.resolve(getApplication(), root, keepLocal, acknowledgeLocalEdits, identity); pendingLocalEditsFor = null; message = if (keepLocal) tr("Se conserva la versión de este móvil.", "This phone's version is kept.") else tr("Se usa la versión del servidor (la tuya queda archivada).", "The server version is used (yours is archived).") }
             catch (e: ConflictResolver.LocalChangedSinceConflictException) { pendingLocalEditsFor = root; message = e.message }
             catch (e: ConflictResolver.NotResolvableException) { message = e.message }
             catch (e: CancellationException) { throw e }
@@ -172,14 +172,14 @@ class ImportSyncViewModel(app: Application) : AndroidViewModel(app) {
 
     /** Mensajes comprensibles y seguros: nunca incluyen contenido del archivo, tokens ni identificadores. */
     private fun friendly(e: Throwable): String = when (e) {
-        is ImportFileException -> e.message ?: "El archivo no es válido."
-        is StaleImportPlanException -> e.message ?: "Los datos cambiaron: vuelve a analizar."
-        is ImportIntegrityException -> "La verificación posterior falló y no se guardó nada."
-        is OnboardingBlockedException -> e.message ?: "Incorporación bloqueada."
-        is IdentityChangedException -> "La cuenta o el servidor cambiaron durante la operación. No se aplicó nada: vuelve a empezar."
+        is ImportFileException -> e.message ?: tr("El archivo no es válido.", "The file is not valid.")
+        is StaleImportPlanException -> e.message ?: tr("Los datos cambiaron: vuelve a analizar.", "The data changed: analyze it again.")
+        is ImportIntegrityException -> tr("La verificación posterior falló y no se guardó nada.", "The final check failed and nothing was saved.")
+        is OnboardingBlockedException -> e.message ?: tr("Incorporación bloqueada.", "Onboarding blocked.")
+        is IdentityChangedException -> tr("La cuenta o el servidor cambiaron durante la operación. No se aplicó nada: vuelve a empezar.", "The account or server changed during the operation. Nothing was applied: start again.")
         is RemoteException -> SyncManager.describe(e.kind)
-        is SyncService.NoSessionException -> "Inicia sesión para continuar."
-        is IllegalArgumentException -> "No hay nada que aplicar con estas opciones."
-        else -> "No se pudo completar la operación. No se ha modificado ningún dato."
+        is SyncService.NoSessionException -> tr("Inicia sesión para continuar.", "Sign in to continue.")
+        is IllegalArgumentException -> tr("No hay nada que aplicar con estas opciones.", "There is nothing to apply with these options.")
+        else -> tr("No se pudo completar la operación. No se ha modificado ningún dato.", "Couldn't complete the operation. No data was modified.")
     }
 }

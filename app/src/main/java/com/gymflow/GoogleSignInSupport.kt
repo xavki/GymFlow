@@ -94,17 +94,17 @@ object FirebaseSignInErrors {
 
     fun message(failure: FirebaseSignInFailure): String = when (failure) {
         FirebaseSignInFailure.NETWORK ->
-            "No se pudo conectar con el servidor. Revisa tu conexión a Internet y vuelve a intentarlo."
+            tr("No se pudo conectar con el servidor. Revisa tu conexión a Internet y vuelve a intentarlo.", "Couldn't connect to the server. Check your Internet connection and try again.")
         FirebaseSignInFailure.INVALID_CREDENTIAL ->
-            "No se pudo validar tu sesión de Google. Vuelve a intentarlo."
+            tr("No se pudo validar tu sesión de Google. Vuelve a intentarlo.", "Couldn't validate your Google session. Try again.")
         FirebaseSignInFailure.ACCOUNT_DISABLED ->
-            "Esta cuenta está deshabilitada."
+            tr("Esta cuenta está deshabilitada.", "This account is disabled.")
         FirebaseSignInFailure.ACCOUNT_CONFLICT ->
-            "Ya existe una cuenta con otro método de acceso para este usuario."
+            tr("Ya existe una cuenta con otro método de acceso para este usuario.", "An account with another sign-in method already exists for this user.")
         FirebaseSignInFailure.TOO_MANY_REQUESTS ->
-            "Demasiados intentos. Espera unos minutos y vuelve a intentarlo."
+            tr("Demasiados intentos. Espera unos minutos y vuelve a intentarlo.", "Too many attempts. Wait a few minutes and try again.")
         FirebaseSignInFailure.UNKNOWN ->
-            "No se pudo completar el inicio de sesión. Inténtalo de nuevo."
+            tr("No se pudo completar el inicio de sesión. Inténtalo de nuevo.", "Couldn't complete sign-in. Try again.")
     }
 
     fun logMessage(failure: FirebaseSignInFailure): String = "Firebase Auth: ${failure.code}"

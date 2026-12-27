@@ -40,10 +40,10 @@ object ExerciseNamesEs {
     fun loadReviewNotesFrom(json: String) { reviewNotes = parse(json) }
 
     /** Motivo por el que la instrucción traducida está pendiente de revisión; null si no lo está. */
-    fun reviewNote(name: String): String? = reviewNotes[name]
+    fun reviewNote(name: String): String? = if (AppLang.english) null else reviewNotes[name]
 
     /** Instrucciones en español si hay traducción revisada; si no, null (se muestra el original). */
-    fun instructions(name: String): String? = instructions[name]
+    fun instructions(name: String): String? = if (AppLang.english) null else instructions[name]
 
     /** Para los tests (y por si se quisiera cargar desde otro sitio). */
     fun loadFrom(json: String) { names = parse(json) }
@@ -52,18 +52,19 @@ object ExerciseNamesEs {
         Json.parseToJsonElement(json).jsonObject.mapValues { it.value.jsonPrimitive.content }
 
     /** Nombre en español de un ejercicio guardado por su nombre original; si no hay traducción, el mismo. */
-    fun display(name: String): String = names[name] ?: name
+    fun display(name: String): String = if (AppLang.english) name else names[name] ?: name
 
     fun hasTranslation(name: String) = name in names
 
     private val groups = mapOf("Stretching" to "Estiramientos")
     private val equipment = mapOf("Foam Roller" to "Rodillo de espuma")
-    fun group(name: String): String = groups[name] ?: name
-    fun equipment(name: String): String = equipment[name] ?: name
+    fun group(name: String): String = if (AppLang.english) name else groups[name] ?: name
+    fun equipment(name: String): String = if (AppLang.english) name else equipment[name] ?: name
 }
 
 /** Nombre a mostrar: el español del catálogo (o de la tabla) y, si no hay, el original. */
-fun ExerciseDefinition.displayName(): String = nameEs?.takeIf { it.isNotBlank() } ?: ExerciseNamesEs.display(name)
+fun ExerciseDefinition.displayName(): String =
+    if (AppLang.english) name else nameEs?.takeIf { it.isNotBlank() } ?: ExerciseNamesEs.display(name)
 
 /** Minúsculas y sin tildes: "Jalón" encuentra "jalon" y al revés. */
 fun normalizeForSearch(s: String): String =
@@ -78,7 +79,7 @@ fun ExerciseDefinition.matchesQuery(query: String): Boolean {
 
 /** Instrucciones a mostrar: traducción revisada, la del catálogo en español o el texto original. */
 fun ExerciseDefinition.displayInstructions(): String =
-    ExerciseNamesEs.instructions(name) ?: instructionsEs?.takeIf { it.isNotBlank() } ?: instructions
+    ExerciseNamesEs.instructions(name) ?: instructionsEs?.takeIf { !AppLang.english && it.isNotBlank() } ?: instructions
 
 /** Aviso a mostrar bajo las instrucciones traducidas que no son una recomendación validada. */
 fun ExerciseDefinition.instructionsReviewNote(): String? =
