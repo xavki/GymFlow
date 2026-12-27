@@ -1,3 +1,4 @@
+import { groupLabel, tr } from '../i18n'
 import { useMemo, useState } from 'react'
 import { ColumnChart } from '../charts/ColumnChart'
 import { LineChart } from '../charts/LineChart'
@@ -26,16 +27,16 @@ export function Exercises({ all, range }: { all: Workout[]; range: [Date, Date] 
   const hasWeight = allSessions.some((s) => s.topWeight > 0)
   const filtered = index.filter((e) => e.name.toLowerCase().includes(query.toLowerCase()))
 
-  if (!index.length) return <EmptyState icon="chart" title="Sin ejercicios en este rango">Prueba con un rango más largo.</EmptyState>
+  if (!index.length) return <EmptyState icon="chart" title={tr('Sin ejercicios en este rango', 'No exercises in this range')}>{tr('Prueba con un rango más largo.', 'Try a longer range.')}</EmptyState>
 
   return (
     <div className="split">
       <aside className="card exercise-list">
         <input
-          className="search" placeholder="Buscar ejercicio…" value={query}
-          onChange={(e) => setQuery(e.target.value)} aria-label="Buscar ejercicio"
+          className="search" placeholder={tr('Buscar ejercicio…', 'Search exercise…')} value={query}
+          onChange={(e) => setQuery(e.target.value)} aria-label={tr('Buscar ejercicio', 'Search exercise')}
         />
-        <ul role="listbox" aria-label="Ejercicios">
+        <ul role="listbox" aria-label={tr('Ejercicios', 'Exercises')}>
           {filtered.map((e) => (
             <li key={e.name}>
               <button
@@ -43,7 +44,7 @@ export function Exercises({ all, range }: { all: Workout[]; range: [Date, Date] 
                 className={e.name === selected ? 'ex-item active' : 'ex-item'} onClick={() => setPicked(e.name)}
               >
                 <span>{e.name}</span>
-                <span className="muted small">{e.group} · {e.sessions} sesiones</span>
+                <span className="muted small">{groupLabel(e.group)} · {e.sessions} {tr('sesiones', 'sessions')}</span>
               </button>
             </li>
           ))}
@@ -55,27 +56,27 @@ export function Exercises({ all, range }: { all: Workout[]; range: [Date, Date] 
           <h2 className="section-title">{selected}</h2>
           {hasWeight && (
             <div className="stats">
-              <StatTile icon="trophy" tone="amber" label="1RM estimado" value={rec.bestE1rm ? fmtKg(rec.bestE1rm.value) : '—'} hint={rec.bestE1rm && `${fmtNum(rec.bestE1rm.weight)}×${rec.bestE1rm.reps} · ${fmtDateShort(rec.bestE1rm.date)}`} />
-              <StatTile icon="dumbbell" tone="blue" label="Peso máximo" value={rec.topWeight ? fmtKg(rec.topWeight.value) : '—'} hint={rec.topWeight && `×${rec.topWeight.reps} · ${fmtDateShort(rec.topWeight.date)}`} />
-              <StatTile icon="layers" tone="teal" label="Mejor serie (volumen)" value={rec.bestSetVolume ? fmtVolume(rec.bestSetVolume.value) : '—'} hint={rec.bestSetVolume && `${fmtNum(rec.bestSetVolume.weight)}×${rec.bestSetVolume.reps}`} />
-              <StatTile icon="flame" tone="violet" label="Mejor sesión" value={rec.bestSessionVolume ? fmtVolume(rec.bestSessionVolume.value) : '—'} hint={rec.bestSessionVolume && fmtDateShort(rec.bestSessionVolume.date)} />
+              <StatTile icon="trophy" tone="amber" label={tr('1RM estimado', 'Estimated 1RM')} value={rec.bestE1rm ? fmtKg(rec.bestE1rm.value) : '—'} hint={rec.bestE1rm && `${fmtNum(rec.bestE1rm.weight)}×${rec.bestE1rm.reps} · ${fmtDateShort(rec.bestE1rm.date)}`} />
+              <StatTile icon="dumbbell" tone="blue" label={tr('Peso máximo', 'Max weight')} value={rec.topWeight ? fmtKg(rec.topWeight.value) : '—'} hint={rec.topWeight && `×${rec.topWeight.reps} · ${fmtDateShort(rec.topWeight.date)}`} />
+              <StatTile icon="layers" tone="teal" label={tr('Mejor serie (volumen)', 'Best set (volume)')} value={rec.bestSetVolume ? fmtVolume(rec.bestSetVolume.value) : '—'} hint={rec.bestSetVolume && `${fmtNum(rec.bestSetVolume.weight)}×${rec.bestSetVolume.reps}`} />
+              <StatTile icon="flame" tone="violet" label={tr('Mejor sesión', 'Best session')} value={rec.bestSessionVolume ? fmtVolume(rec.bestSessionVolume.value) : '—'} hint={rec.bestSessionVolume && fmtDateShort(rec.bestSessionVolume.date)} />
             </div>
           )}
           {!hasWeight && rec.maxReps && (
             <div className="stats">
-              <StatTile icon="trophy" tone="amber" label="Máximo de repeticiones" value={`${rec.maxReps.value}`} hint={fmtDateShort(rec.maxReps.date)} />
+              <StatTile icon="trophy" tone="amber" label={tr('Máximo de repeticiones', 'Max reps')} value={`${rec.maxReps.value}`} hint={fmtDateShort(rec.maxReps.date)} />
             </div>
           )}
-          <p className="footnote">Los récords son de todo el historial; los gráficos, del rango elegido.</p>
+          <p className="footnote">{tr('Los récords son de todo el historial; los gráficos, del rango elegido.', 'Records cover your whole history; charts cover the selected range.')}</p>
 
           <div className="grid">
             {hasWeight && (
               <ChartCard
                 wide icon="chart"
-                title="Progresión de fuerza"
-                subtitle="1RM estimado (Brzycki, series de hasta 12 reps) y peso máximo por sesión"
+                title={tr('Progresión de fuerza', 'Strength progress')}
+                subtitle={tr('1RM estimado (Brzycki, series de hasta 12 reps) y peso máximo por sesión', 'Estimated 1RM (Brzycki, sets of up to 12 reps) and max weight per session')}
                 table={{
-                  columns: ['Fecha', '1RM estimado', 'Peso máximo'],
+                  columns: [tr('Fecha', 'Date'), tr('1RM estimado', 'Estimated 1RM'), tr('Peso máximo', 'Max weight')],
                   rows: sessions.map((s) => [fmtDate(s.date), s.bestE1rm ? fmtKg(s.bestE1rm) : '—', fmtKg(s.topWeight)]),
                   numeric: [false, true, true],
                 }}
@@ -83,14 +84,14 @@ export function Exercises({ all, range }: { all: Workout[]; range: [Date, Date] 
                 <LineChart
                   format={(v) => `${Math.round(v)} kg`}
                   series={[
-                    { id: 'e1rm', label: '1RM estimado', color: 'var(--series-1)', points: sessions.filter((s) => s.bestE1rm > 0).map((s) => ({ x: s.date, y: s.bestE1rm })) },
-                    { id: 'top', label: 'Peso máximo', color: 'var(--series-2)', points: sessions.map((s) => ({ x: s.date, y: s.topWeight })) },
+                    { id: 'e1rm', label: tr('1RM estimado', 'Estimated 1RM'), color: 'var(--series-1)', points: sessions.filter((s) => s.bestE1rm > 0).map((s) => ({ x: s.date, y: s.bestE1rm })) },
+                    { id: 'top', label: tr('Peso máximo', 'Max weight'), color: 'var(--series-2)', points: sessions.map((s) => ({ x: s.date, y: s.topWeight })) },
                   ]}
                 />
               </ChartCard>
             )}
 
-            <ChartCard wide icon="layers" title={hasWeight ? 'Volumen por sesión' : 'Repeticiones por sesión'}>
+            <ChartCard wide icon="layers" title={hasWeight ? tr('Volumen por sesión', 'Volume per session') : tr('Repeticiones por sesión', 'Reps per session')}>
               <ColumnChart
                 data={sessions.map((s) => {
                   const v = hasWeight ? s.volume : s.sets.reduce((a, st) => a + st.reps, 0)
@@ -104,9 +105,9 @@ export function Exercises({ all, range }: { all: Workout[]; range: [Date, Date] 
               />
             </ChartCard>
 
-            <ChartCard wide icon="history" title="Historial">
+            <ChartCard wide icon="history" title={tr('Historial', 'History')}>
               <DataTable
-                columns={['Fecha', 'Series', hasWeight ? '1RM est.' : 'Reps', hasWeight ? 'Volumen' : '']}
+                columns={[tr('Fecha', 'Date'), tr('Series', 'Sets'), hasWeight ? tr('1RM est.', 'Est. 1RM') : 'Reps', hasWeight ? tr('Volumen', 'Volume') : '']}
                 numeric={[false, false, true, true]}
                 rows={[...sessions].reverse().map((s) => [
                   fmtDate(s.date),

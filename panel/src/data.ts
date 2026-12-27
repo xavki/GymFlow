@@ -1,3 +1,4 @@
+import { tr } from './i18n'
 import type { ExportSet, ExportWorkout, GymExport } from './types'
 
 // ─── Fuente de datos ──────────────────────────────────────────────────────────
@@ -12,14 +13,14 @@ export function parseExport(text: string): GymExport {
   try {
     data = JSON.parse(text.replace(/^﻿/, '')) // algunos editores añaden BOM al guardar
   } catch {
-    throw new Error('El archivo no es un JSON válido.')
+    throw new Error(tr('El archivo no es un JSON válido.', 'The file is not valid JSON.'))
   }
   const d = data as Partial<GymExport>
   if (typeof d !== 'object' || d == null || !Array.isArray(d.workouts)) {
-    throw new Error('No parece una exportación de GymFlow (falta "workouts").')
+    throw new Error(tr('No parece una exportación de GymFlow (falta "workouts").', 'This does not look like a GymFlow export ("workouts" is missing).'))
   }
   if (d.schemaVersion !== SUPPORTED_SCHEMA) {
-    throw new Error(`Versión de exportación ${d.schemaVersion} no soportada (se espera ${SUPPORTED_SCHEMA}).`)
+    throw new Error(tr(`Versión de exportación ${d.schemaVersion} no soportada (se espera ${SUPPORTED_SCHEMA}).`, `Export version ${d.schemaVersion} is not supported (expected ${SUPPORTED_SCHEMA}).`))
   }
   return {
     ...d,
@@ -78,16 +79,16 @@ export async function claimCode(code: string): Promise<string> {
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ code, label: navigator.userAgent.slice(0, 100) }),
   })
-  if (res.status === 404) throw new Error('Código incorrecto o caducado. Pide uno nuevo en la app.')
-  if (res.status === 429) throw new Error('Demasiados intentos. Espera un minuto.')
-  if (!res.ok) throw new Error(`El servidor respondió ${res.status}`)
+  if (res.status === 404) throw new Error(tr('Código incorrecto o caducado. Pide uno nuevo en la app.', 'Wrong or expired code. Get a new one in the app.'))
+  if (res.status === 429) throw new Error(tr('Demasiados intentos. Espera un minuto.', 'Too many attempts. Wait a minute.'))
+  if (!res.ok) throw new Error(tr(`El servidor respondió ${res.status}`, `The server responded ${res.status}`))
   return (await res.json()).token as string
 }
 
 export async function fetchServerExport(token: string): Promise<GymExport> {
   const res = await fetch('/api/export', { headers: { Authorization: `Bearer ${token}` } })
-  if (res.status === 401) throw new UnauthorizedError('El acceso de este panel se ha revocado. Vincúlalo de nuevo.')
-  if (!res.ok) throw new Error(`El servidor respondió ${res.status}`)
+  if (res.status === 401) throw new UnauthorizedError(tr('El acceso de este panel se ha revocado. Vincúlalo de nuevo.', 'This dashboard\'s access has been revoked. Pair it again.'))
+  if (!res.ok) throw new Error(tr(`El servidor respondió ${res.status}`, `The server responded ${res.status}`))
   return parseExport(await res.text())
 }
 

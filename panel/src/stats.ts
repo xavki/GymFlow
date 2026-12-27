@@ -1,3 +1,4 @@
+import { locale, tr } from './i18n'
 import type { ExportSet, ExportWorkout, GymExport } from './types'
 
 // ─── Reglas de cálculo (las mismas que la app) ────────────────────────────────
@@ -35,11 +36,11 @@ export function prepare(data: GymExport): Workout[] {
 
 export type RangeKey = '30d' | '90d' | '180d' | '365d' | 'all'
 export const RANGES: { key: RangeKey; label: string; days: number | null }[] = [
-  { key: '30d', label: '30 días', days: 30 },
-  { key: '90d', label: '90 días', days: 90 },
-  { key: '180d', label: '6 meses', days: 180 },
-  { key: '365d', label: '1 año', days: 365 },
-  { key: 'all', label: 'Todo', days: null },
+  { key: '30d', label: tr('30 días', '30 days'), days: 30 },
+  { key: '90d', label: tr('90 días', '90 days'), days: 90 },
+  { key: '180d', label: tr('6 meses', '6 months'), days: 180 },
+  { key: '365d', label: tr('1 año', '1 year'), days: 365 },
+  { key: 'all', label: tr('Todo', 'All'), days: null },
 ]
 
 /** [inicio, fin] del rango. "Hoy" es el día del último entreno o de la exportación. */
@@ -77,8 +78,8 @@ export function volumeBuckets(workouts: Workout[], range: [Date, Date]): { unit:
   const weeks = Math.ceil((range[1].getTime() - range[0].getTime()) / (7 * DAY))
   const unit = weeks > 26 ? 'month' : 'week'
   const buckets: Bucket[] = []
-  const fmtWeek = new Intl.DateTimeFormat('es', { day: 'numeric', month: 'short' })
-  const fmtMonth = new Intl.DateTimeFormat('es', { month: 'short', year: '2-digit' })
+  const fmtWeek = new Intl.DateTimeFormat(locale, { day: 'numeric', month: 'short' })
+  const fmtMonth = new Intl.DateTimeFormat(locale, { month: 'short', year: '2-digit' })
 
   let cursor = unit === 'week' ? startOfWeek(range[0]) : new Date(range[0].getFullYear(), range[0].getMonth(), 1)
   while (cursor <= range[1]) {
@@ -199,8 +200,8 @@ export function records(sessions: ExerciseSession[]): Records {
 
 // ─── Formato ─────────────────────────────────────────────────────────────────
 
-const nf0 = new Intl.NumberFormat('es', { maximumFractionDigits: 0 })
-const nf1 = new Intl.NumberFormat('es', { maximumFractionDigits: 1 })
+const nf0 = new Intl.NumberFormat(locale, { maximumFractionDigits: 0 })
+const nf1 = new Intl.NumberFormat(locale, { maximumFractionDigits: 1 })
 export const fmtInt = (n: number) => nf0.format(n)
 /** Número con coma decimal española y sin ceros de relleno: 27,5 · 80 · 8,5 */
 export const fmtNum = (n: number) => nf1.format(n)
@@ -211,5 +212,5 @@ export const fmtDuration = (s: number) => {
   const h = Math.floor(s / 3600), m = Math.round((s % 3600) / 60)
   return h ? `${h} h ${m} min` : `${m} min`
 }
-export const fmtDate = (d: Date) => new Intl.DateTimeFormat('es', { day: 'numeric', month: 'short', year: 'numeric' }).format(d)
-export const fmtDateShort = (d: Date) => new Intl.DateTimeFormat('es', { day: 'numeric', month: 'short' }).format(d)
+export const fmtDate = (d: Date) => new Intl.DateTimeFormat(locale, { day: 'numeric', month: 'short', year: 'numeric' }).format(d)
+export const fmtDateShort = (d: Date) => new Intl.DateTimeFormat(locale, { day: 'numeric', month: 'short' }).format(d)

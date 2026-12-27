@@ -30,7 +30,7 @@ Free, **offline-first** and **self-hosted** strength training app (no subscripti
 - **Multi-device sync** with your own server (optional): several phones on the same account keep the same data.
 - **Link the web dashboard** from the app with a one-time code.
 - Sign-in with **Firebase Auth** (Google / email).
-- Exercise catalog and app **in Spanish** (translated names and instructions).
+- App and exercise catalog in **English or Spanish**: it follows the phone language and can be changed in Settings.
 - Nutrition **does not exist in the app**: it is managed only from the web dashboard.
 
 ### Web dashboard
@@ -38,6 +38,7 @@ Free, **offline-first** and **self-hosted** strength training app (no subscripti
 - **Nutrition** (meals, macros and goals): available only when the dashboard is linked to a server (read and write).
 - It can show data from three sources: a file exported from the app, a local demo, or a live linked server.
 - Linking with a one-time code generated in the app (read-only token, except for nutrition).
+- Available in English and Spanish (follows the browser language, with a switch).
 
 ## Architecture
 
@@ -89,7 +90,7 @@ cd server && ./gradlew runDev
 cd panel && npm install && npm run dev
 ```
 
-**Deploy on a VM** (Docker Compose + Caddy, automatic HTTPS): see [`deploy/README.md`](deploy/README.md) (in Spanish).
+**Deploy on a VM** (Docker Compose + Caddy, automatic HTTPS): see [`deploy/README.md`](deploy/README.md).
 
 ## Tests
 

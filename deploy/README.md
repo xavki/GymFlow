@@ -1,128 +1,128 @@
-# Desplegar GymFlow en tu VM
+# Deploying GymFlow on your VM
 
-Arquitectura: la app guarda todo en el móvil (Room) y sincroniza con **tu** servidor.
+Architecture: the app stores everything on the phone (Room) and syncs with **your** server.
 
 ```
-Móvil (Room) ──HTTPS──▶ Caddy ──▶ Servidor Ktor ──▶ PostgreSQL
-Navegador (panel) ──────▶   │        (sirve también el panel web)
+Phone (Room) ──HTTPS──▶ Caddy ──▶ Ktor server ──▶ PostgreSQL
+Browser (dashboard) ──▶   │       (also serves the web dashboard)
 ```
 
-- **Login:** se sigue usando Firebase Auth (gratis). El servidor comprueba la firma de Google del token;
-  no necesita ninguna clave de Firebase.
-- **Datos:** solo en tu PostgreSQL. Firestore ya no recibe datos de la app.
-- **Panel web:** `https://TU_DOMINIO`, vinculado con un código que da la app (solo lectura).
+- **Login:** still uses Firebase Auth (free). The server checks Google's signature on the token;
+  it needs no Firebase key.
+- **Data:** only in your PostgreSQL. Firestore no longer receives data from the app.
+- **Web dashboard:** `https://YOUR_DOMAIN`, linked with a code given by the app (read-only).
 
-## Requisitos
+## Requirements
 
-- VM con Ubuntu y **al menos 2 GB de RAM para construir la imagen** (con 1 GB, añade swap; ver abajo).
-  Sirve la Ampere A1 gratuita de Oracle (ARM): todas las imágenes tienen versión arm64.
-- Un dominio que apunte a la IP pública de la VM. Gratis: crea un subdominio en [duckdns.org](https://www.duckdns.org).
-- Puertos 80 y 443 libres en la VM. Si ya tienes otro proxy (por ejemplo, para n8n), mira la sección del final.
+- A VM with Ubuntu and **at least 2 GB of RAM to build the image** (with 1 GB, add swap; see below).
+  Oracle's free Ampere A1 (ARM) works: all images have an arm64 version.
+- A domain pointing to the VM's public IP. Free option: create a subdomain at [duckdns.org](https://www.duckdns.org).
+- Ports 80 and 443 free on the VM. If you already have another proxy (for n8n, for example), see the section at the end.
 
-## Pasos
+## Steps
 
-1. **Abrir puertos 80 y 443.**
-   - Oracle Cloud: *Networking → Virtual Cloud Networks → tu VCN → Security Lists → Add Ingress Rules*,
-     origen `0.0.0.0/0`, TCP, puertos `80` y `443`.
-   - Dentro de la VM, las imágenes de Ubuntu de Oracle traen un cortafuegos propio:
+1. **Open ports 80 and 443.**
+   - Oracle Cloud: *Networking → Virtual Cloud Networks → your VCN → Security Lists → Add Ingress Rules*,
+     source `0.0.0.0/0`, TCP, ports `80` and `443`.
+   - Inside the VM, Oracle's Ubuntu images ship their own firewall:
      ```bash
      sudo iptables -I INPUT 6 -m state --state NEW -p tcp --dport 80 -j ACCEPT
      sudo iptables -I INPUT 6 -m state --state NEW -p tcp --dport 443 -j ACCEPT
      sudo netfilter-persistent save
      ```
-2. **Instalar Docker:**
+2. **Install Docker:**
    ```bash
    curl -fsSL https://get.docker.com | sudo sh
-   sudo usermod -aG docker $USER   # cierra y abre la sesión SSH
+   sudo usermod -aG docker $USER   # close and reopen the SSH session
    ```
-3. **Descargar el código y configurar:**
+3. **Download the code and configure:**
    ```bash
    git clone https://github.com/xavki/App-de-gym.git && cd App-de-gym/deploy
    cp .env.example .env && nano .env      # DOMAIN, DB_PASSWORD, FIREBASE_PROJECT_ID
    ```
-4. **Arrancar** (la primera construcción tarda unos minutos):
+4. **Start** (the first build takes a few minutes):
    ```bash
    docker compose up -d --build
-   curl https://TU_DOMINIO/health           # → {"status":"ok","app":"gymflow"}
+   curl https://YOUR_DOMAIN/health           # → {"status":"ok","app":"gymflow"}
    ```
-5. **En la app:** *Perfil → Sincronización → Servidor* → `https://TU_DOMINIO` → *Sincronizar*.
-   Para el panel: *Vincular panel web*, abre `https://TU_DOMINIO` en el ordenador y escribe el código.
-6. **Copias de seguridad:** `crontab -e` y añade `0 4 * * * /home/ubuntu/App-de-gym/deploy/backup.sh`.
-   Cada copia es `backups/gymflow-FECHA-HORA.sql.gz`; si `pg_dump` o `gzip` fallan o el volcado queda
-   incompleto, el script sale con error, no deja archivo y no borra las anteriores
-   (pruebas sin Docker: `bash deploy/test/backup_test.sh`).
-   Restaurar: `gunzip -c backups/gymflow-FECHA-HORA.sql.gz | docker compose exec -T db psql -U gymflow gymflow`.
+5. **In the app:** *Profile → Sync → Server* → `https://YOUR_DOMAIN` → *Sync*.
+   For the dashboard: *Link web panel*, open `https://YOUR_DOMAIN` on your computer and type the code.
+6. **Backups:** `crontab -e` and add `0 4 * * * /home/ubuntu/App-de-gym/deploy/backup.sh`.
+   Each backup is `backups/gymflow-DATE-TIME.sql.gz`; if `pg_dump` or `gzip` fail or the dump is
+   incomplete, the script exits with an error, leaves no file and does not delete earlier ones
+   (tests without Docker: `bash deploy/test/backup_test.sh`).
+   Restore: `gunzip -c backups/gymflow-DATE-TIME.sql.gz | docker compose exec -T db psql -U gymflow gymflow`.
 
-## Protocolo de sincronización v2 (importante al actualizar)
+## Sync protocol v2 (important when updating)
 
-La versión con importación y sincronización multidispositivo añade la migración `V4__sync_revisions.sql` (columna `rev` en `records`,
-las filas existentes pasan a la revisión 1) y cambia las reglas de escritura: **ya no gana la fecha del móvil**; cada cambio declara la
-revisión del servidor sobre la que se basa (`baseRev`) y, si no coincide y el contenido difiere, el servidor devuelve un *conflicto* sin
-sobrescribir nada. Reenviar un mismo cambio es idempotente.
+The version with import and multi-device sync adds the migration `V4__sync_revisions.sql` (a `rev` column in `records`;
+existing rows become revision 1) and changes the write rules: **the phone's date no longer wins**; each change declares the
+server revision it is based on (`baseRev`) and, if it does not match and the content differs, the server returns a *conflict*
+without overwriting anything. Resending the same change is idempotent.
 
-Antes de actualizar el servidor: haz una copia (`deploy/backup.sh`) y comprueba que puedes restaurarla. Después de actualizar, cada móvil
-debe pasar por *Perfil → Sincronización → Revisar incorporación* (vista previa de solo lectura, copia recuperable y confirmación). Una app
-anterior sin `baseRev` solo podrá crear filas nuevas; sus ediciones de filas existentes se tratan como conflicto, nunca como sobrescritura.
+Before updating the server: make a backup (`deploy/backup.sh`) and check that you can restore it. After updating, each phone
+must go through *Profile → Sync → Review onboarding* (read-only preview, recoverable copy and confirmation). An older app
+without `baseRev` can only create new rows; its edits to existing rows are treated as conflicts, never as overwrites.
 
-## Actualizar
+## Updating
 
 ```bash
 cd App-de-gym && git pull && cd deploy && docker compose up -d --build
 ```
 
-Las migraciones de la base de datos se aplican solas al arrancar el servidor.
+Database migrations are applied automatically when the server starts.
 
-## Publicar el módulo de nutrición (migraciones V2 y V3)
+## Releasing the nutrition module (migrations V2 and V3)
 
-Solo añaden tablas (`nutrition_*`); no tocan `users`, `records`, `pairing_codes` ni `panel_tokens`,
-y la app Android no cambia. Se aplican solas al arrancar el servidor nuevo (cada una en su transacción).
+They only add tables (`nutrition_*`); they do not touch `users`, `records`, `pairing_codes` or `panel_tokens`,
+and the Android app does not change. They are applied automatically when the new server starts (each in its own transaction).
 
-1. **Guardar la imagen actual** para poder volver sin reconstruir: `docker tag deploy-server:latest deploy-server:pre-nutricion`
-2. **Copia verificada** (con `pipefail`: si `pg_dump` falla, el comando falla):
+1. **Save the current image** so you can go back without rebuilding: `docker tag deploy-server:latest deploy-server:pre-nutricion`
+2. **Verified backup** (with `pipefail`: if `pg_dump` fails, the command fails):
    ```bash
    bash -c 'set -euo pipefail; F=backups/pre-nutricion-$(date +%F-%H%M).sql.gz
      docker compose exec -T db pg_dump -U gymflow gymflow | gzip > "$F"
      gzip -t "$F" && zcat "$F" | tail -n 5 | grep -q "dump complete" && ls -lh "$F"'
    ```
-3. **Construir sin parar nada:** `git pull && docker compose build server`
-4. **Arrancar el nuevo:** `docker compose up -d server` y `docker compose logs -f server` (debe
-   aplicar 2 y 3 y quedar escuchando).
-5. **Comprobar:** `/health`, sincronizar desde la app y la pestaña Nutrición.
+3. **Build without stopping anything:** `git pull && docker compose build server`
+4. **Start the new one:** `docker compose up -d server` and `docker compose logs -f server` (it should
+   apply 2 and 3 and end up listening).
+5. **Check:** `/health`, sync from the app and open the Nutrition tab.
 
-**Volver atrás (de menos a más drástico):**
-- *Solo el servidor (preferente, no toca datos):*
+**Rolling back (from least to most drastic):**
+- *Server only (preferred, does not touch data):*
   `docker tag deploy-server:pre-nutricion deploy-server:latest && docker compose up -d --no-build --force-recreate server`.
-  Arranca aunque la base tenga V2/V3 (Flyway ignora migraciones "futuras"); las tablas de nutrición quedan sin usar.
-- *Quitar también nutrición de la base* (pierde solo los registros de nutrición):
+  It starts even though the database has V2/V3 (Flyway ignores "future" migrations); the nutrition tables stay unused.
+- *Also remove nutrition from the database* (loses only the nutrition entries):
   ```sql
   DROP TABLE nutrition_goal_history, nutrition_logs, nutrition_goals, nutrition_meals;
   DELETE FROM flyway_schema_history WHERE version IN ('2', '3');
   ```
-- *Restaurar la copia completa* (último recurso: pierde lo sincronizado después de la copia; antes,
-  haz otra copia del estado actual).
+- *Restore the full backup* (last resort: loses what was synced after the backup; first make
+  another backup of the current state).
 
-## VM con 1 GB de RAM
+## VM with 1 GB of RAM
 
-Construir la imagen (Gradle + npm) necesita más memoria. Añade 2 GB de swap:
+Building the image (Gradle + npm) needs more memory. Add 2 GB of swap:
 
 ```bash
 sudo fallocate -l 2G /swapfile && sudo chmod 600 /swapfile && sudo mkswap /swapfile && sudo swapon /swapfile
 echo '/swapfile none swap sw 0 0' | sudo tee -a /etc/fstab
 ```
 
-## Si los puertos 80/443 ya están ocupados
+## If ports 80/443 are already taken
 
-Si otro servicio (n8n, nginx…) ya usa esos puertos, quita el servicio `caddy` de `docker-compose.yml`,
-publica el servidor solo en local (`ports: ["127.0.0.1:8081:8080"]`) y añade un sitio en tu proxy
-actual que apunte a `http://127.0.0.1:8081`.
+If another service (n8n, nginx…) already uses those ports, remove the `caddy` service from `docker-compose.yml`,
+publish the server on localhost only (`ports: ["127.0.0.1:8081:8080"]`) and add a site in your current
+proxy pointing to `http://127.0.0.1:8081`.
 
-## Probar en local (sin VM)
+## Testing locally (without a VM)
 
 ```bash
-cd server && ./gradlew test       # tests del servidor con PostgreSQL embebido
-cd server && ./gradlew runDev     # servidor de desarrollo en http://localhost:8080
+cd server && ./gradlew test       # server tests with embedded PostgreSQL
+cd server && ./gradlew runDev     # development server at http://localhost:8080
 ```
 
-`runDev` usa PostgreSQL embebido y claves de prueba, no las de Firebase. Solo acepta tokens de
-`/dev/token` y lo usan los tests de extremo a extremo (`app/src/androidTest/.../EndToEndTest.kt`).
-El emulador lo ve en `http://10.0.2.2:8080`; esa dirección sin HTTPS solo se permite en builds de depuración.
+`runDev` uses embedded PostgreSQL and test keys, not Firebase's. It only accepts tokens from
+`/dev/token` and is used by the end-to-end tests (`app/src/androidTest/.../EndToEndTest.kt`).
+The emulator sees it at `http://10.0.2.2:8080`; that address without HTTPS is only allowed in debug builds.

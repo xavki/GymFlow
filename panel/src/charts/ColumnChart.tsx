@@ -1,3 +1,4 @@
+import { tr } from '../i18n'
 import { useState } from 'react'
 import { Tooltip, TooltipRow } from './common'
 import { linear, niceTicks, roundedTopRect, useWidth } from './geometry'
@@ -24,7 +25,7 @@ export function ColumnChart({ data, format, axisFormat = format, height = 220, c
   const [ref, width] = useWidth<HTMLDivElement>()
   const [hover, setHover] = useState<number | null>(null)
 
-  if (!data.length) return <div ref={ref} className="empty">Sin datos en este rango</div>
+  if (!data.length) return <div ref={ref} className="empty">{tr('Sin datos en este rango', 'No data in this range')}</div>
 
   const max = Math.max(...data.map((d) => d.value))
   const ticks = niceTicks(0, max || 1)

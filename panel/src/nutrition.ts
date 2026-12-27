@@ -1,3 +1,4 @@
+import { tr } from './i18n'
 import { UnauthorizedError } from './data'
 
 // ─── Nutrición (API del servidor) ─────────────────────────────────────────────
@@ -41,10 +42,10 @@ export const logLabel = (l: NutritionLog) => l.mealCode ?? l.mealName
 export interface DaySummary { date: string; consumed: Macros; goals: Goals; logs: number }
 
 export const CATEGORIES: { key: MealCategory; label: string }[] = [
-  { key: 'BREAKFAST', label: 'Desayuno' },
-  { key: 'LUNCH', label: 'Comida' },
-  { key: 'SNACK', label: 'Merienda' },
-  { key: 'DINNER', label: 'Cena' },
+  { key: 'BREAKFAST', label: tr('Desayuno', 'Breakfast') },
+  { key: 'LUNCH', label: tr('Comida', 'Lunch') },
+  { key: 'SNACK', label: tr('Merienda', 'Snack') },
+  { key: 'DINNER', label: tr('Cena', 'Dinner') },
 ]
 
 export const ZERO: Macros = { kcal: 0, proteinG: 0, fatG: 0, carbsG: 0 }
@@ -90,7 +91,7 @@ const wait = (ms: number) => new Promise((r) => setTimeout(r, ms))
  * es seguro porque las escrituras son idempotentes (mismo id, mismas raciones, borrado repetible).
  */
 async function api<T>(token: string, path: string, init: RequestInit = {}): Promise<T> {
-  let lastError: Error = new NutritionError('No se pudo conectar con el servidor')
+  let lastError: Error = new NutritionError(tr('No se pudo conectar con el servidor', 'Could not connect to the server'))
   for (let attempt = 0; attempt < 3; attempt++) {
     if (attempt) await wait(400 * attempt)
     let res: Response
@@ -100,14 +101,14 @@ async function api<T>(token: string, path: string, init: RequestInit = {}): Prom
         headers: { Authorization: `Bearer ${token}`, ...(init.body ? { 'Content-Type': 'application/json' } : {}) },
       })
     } catch {
-      lastError = new NutritionError('Sin conexión con el servidor. Se ha reintentado; prueba otra vez.')
+      lastError = new NutritionError(tr('Sin conexión con el servidor. Se ha reintentado; prueba otra vez.', 'No connection to the server. It was retried; try again.'))
       continue
     }
-    if (res.status === 401) throw new UnauthorizedError('El acceso de este panel se ha revocado. Vincúlalo de nuevo.')
-    if (res.status >= 500) { lastError = new NutritionError(`El servidor ha fallado (${res.status}). Prueba otra vez.`); continue }
+    if (res.status === 401) throw new UnauthorizedError(tr('El acceso de este panel se ha revocado. Vincúlalo de nuevo.', 'This dashboard\'s access has been revoked. Pair it again.'))
+    if (res.status >= 500) { lastError = new NutritionError(tr(`El servidor ha fallado (${res.status}). Prueba otra vez.`, `The server failed (${res.status}). Try again.`)); continue }
     if (!res.ok) {
       const body = await res.json().catch(() => null) as { error?: string } | null
-      throw new NutritionError(body?.error ?? `El servidor respondió ${res.status}`)
+      throw new NutritionError(body?.error ?? tr(`El servidor respondió ${res.status}`, `The server responded ${res.status}`))
     }
     return (res.status === 204 ? undefined : await res.json()) as T
   }

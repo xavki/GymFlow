@@ -1,3 +1,4 @@
+import { tr } from './i18n.ts'
 import type { IconName } from './icons'
 
 // ─── Navegación ───────────────────────────────────────────────────────────────
@@ -13,20 +14,20 @@ export type Source = 'file' | 'demo' | 'server'
 /** Las cinco secciones de la navegación. Estadísticas agrupa Ejercicios y Cuerpo. */
 export interface Section { key: string; label: string; short: string; icon: IconName; tabs: Tab[] }
 export const SECTIONS: Section[] = [
-  { key: 'overview', label: 'Resumen', short: 'Resumen', icon: 'home', tabs: ['overview'] },
-  { key: 'workouts', label: 'Entrenamientos', short: 'Entrenos', icon: 'dumbbell', tabs: ['workouts'] },
-  { key: 'routines', label: 'Rutinas', short: 'Rutinas', icon: 'clipboard', tabs: ['routines'] },
-  { key: 'stats', label: 'Estadísticas', short: 'Estadísticas', icon: 'chart', tabs: ['exercises', 'body'] },
-  { key: 'nutrition', label: 'Nutrición', short: 'Nutrición', icon: 'apple', tabs: ['nutrition'] }, // solo vinculado al servidor
+  { key: 'overview', label: tr('Resumen', 'Summary'), short: tr('Resumen', 'Summary'), icon: 'home', tabs: ['overview'] },
+  { key: 'workouts', label: tr('Entrenamientos', 'Workouts'), short: tr('Entrenos', 'Workouts'), icon: 'dumbbell', tabs: ['workouts'] },
+  { key: 'routines', label: tr('Rutinas', 'Routines'), short: tr('Rutinas', 'Routines'), icon: 'clipboard', tabs: ['routines'] },
+  { key: 'stats', label: tr('Estadísticas', 'Statistics'), short: tr('Estadísticas', 'Statistics'), icon: 'chart', tabs: ['exercises', 'body'] },
+  { key: 'nutrition', label: tr('Nutrición', 'Nutrition'), short: tr('Nutrición', 'Nutrition'), icon: 'apple', tabs: ['nutrition'] }, // solo vinculado al servidor
 ]
-export const STATS_TABS: { key: Tab; label: string }[] = [{ key: 'exercises', label: 'Ejercicios' }, { key: 'body', label: 'Cuerpo' }]
+export const STATS_TABS: { key: Tab; label: string }[] = [{ key: 'exercises', label: tr('Ejercicios', 'Exercises') }, { key: 'body', label: tr('Cuerpo', 'Body') }]
 export const SUBTITLE: Record<Tab, string> = {
-  overview: 'Tu actividad de un vistazo',
-  workouts: 'Cada sesión con sus ejercicios y series',
-  routines: 'Tus plantillas de entrenamiento',
-  exercises: 'Progresión y récords por ejercicio',
-  body: 'Peso corporal y medidas',
-  nutrition: 'Comidas del plan, macros y objetivos',
+  overview: tr('Tu actividad de un vistazo', 'Your activity at a glance'),
+  workouts: tr('Cada sesión con sus ejercicios y series', 'Every session with its exercises and sets'),
+  routines: tr('Tus plantillas de entrenamiento', 'Your workout templates'),
+  exercises: tr('Progresión y récords por ejercicio', 'Progress and records per exercise'),
+  body: tr('Peso corporal y medidas', 'Body weight and measurements'),
+  nutrition: tr('Comidas del plan, macros y objetivos', 'Plan meals, macros and goals'),
 }
 
 /** ?tab=… → vista; cualquier otro valor (o ninguno) abre el Resumen. */

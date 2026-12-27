@@ -1,3 +1,4 @@
+import { locale, tr } from '../i18n'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { UnauthorizedError } from '../data'
 import {
@@ -9,11 +10,11 @@ import { Icon, type IconName } from '../icons'
 import { Badge, EmptyState, ProgressRing, Skeleton } from '../ui'
 
 const SERVING_STEP = 0.25
-const fmtDay = (s: string) => new Intl.DateTimeFormat('es', { weekday: 'long', day: 'numeric', month: 'long' }).format(parseDay(s))
-const fmtDayShort = (s: string) => new Intl.DateTimeFormat('es', { weekday: 'short', day: 'numeric', month: 'short' }).format(parseDay(s))
+const fmtDay = (s: string) => new Intl.DateTimeFormat(locale, { weekday: 'long', day: 'numeric', month: 'long' }).format(parseDay(s))
+const fmtDayShort = (s: string) => new Intl.DateTimeFormat(locale, { weekday: 'short', day: 'numeric', month: 'short' }).format(parseDay(s))
 /** Raciones con hasta 2 decimales: el paso es 0,25 y fmtNum (1 decimal) mostraría 1,25 como «1,3». */
-const fmtQty = (n: number) => new Intl.NumberFormat('es', { maximumFractionDigits: 2 }).format(n)
-const fmtServings = (n: number) => (n === 1 ? '1 ración' : `${fmtQty(n)} raciones`)
+const fmtQty = (n: number) => new Intl.NumberFormat(locale, { maximumFractionDigits: 2 }).format(n)
+const fmtServings = (n: number) => (n === 1 ? tr('1 ración', '1 serving') : tr(`${fmtQty(n)} raciones`, `${fmtQty(n)} servings`))
 
 interface Toast { text: string; undo?: () => void }
 
@@ -90,7 +91,7 @@ export function Nutrition({ token, onUnauthorized }: { token: string; onUnauthor
   const add = (meal: Meal, servings = 1) => withBusy(meal.code, async () => {
     const log = await createLog(token, { id: newId(), mealCode: meal.code, date, servings })
     setLogs((l) => [...(l ?? []).filter((x) => x.id !== log.id), log])
-    notify({ text: `${meal.code} registrada: ${fmtInt(log.total.kcal)} kcal`, undo: () => remove(log, false) })
+    notify({ text: tr(`${meal.code} registrada: ${fmtInt(log.total.kcal)} kcal`, `${meal.code} logged: ${fmtInt(log.total.kcal)} kcal`), undo: () => remove(log, false) })
     refreshDays()
   })
 
@@ -98,7 +99,7 @@ export function Nutrition({ token, onUnauthorized }: { token: string; onUnauthor
   const addCustom = (food: CustomFood, servings: number) => withBusy('custom', async () => {
     const log = await createLog(token, { id: newId(), custom: food, date, servings })
     setLogs((l) => [...(l ?? []).filter((x) => x.id !== log.id), log])
-    notify({ text: `${log.mealName} registrada: ${fmtInt(log.total.kcal)} kcal`, undo: () => remove(log, false) })
+    notify({ text: tr(`${log.mealName} registrada: ${fmtInt(log.total.kcal)} kcal`, `${log.mealName} logged: ${fmtInt(log.total.kcal)} kcal`), undo: () => remove(log, false) })
     refreshDays()
   })
 
@@ -118,7 +119,7 @@ export function Nutrition({ token, onUnauthorized }: { token: string; onUnauthor
     refreshDays()
     if (!offerUndo) { setToast(null); return }
     notify({
-      text: `${logLabel(log)} eliminada`,
+      text: tr(`${logLabel(log)} eliminada`, `${logLabel(log)} removed`),
       undo: () => withBusy(log.mealCode ?? 'custom', async () => {
         const what = log.mealCode
           ? { mealCode: log.mealCode }
@@ -139,7 +140,7 @@ export function Nutrition({ token, onUnauthorized }: { token: string; onUnauthor
       // Valen desde hoy: el resumen solo cambia si se está viendo hoy (los días anteriores conservan los suyos)
       if (date >= today) setLoaded((cur) => (cur && cur.date === date ? { ...cur, goals: saved.goals } : cur))
       setError(null)
-      notify({ text: 'Objetivos guardados' })
+      notify({ text: tr('Objetivos guardados', 'Goals saved') })
       refreshDays()
       return true
     } catch (e) { fail(e); return false }
@@ -150,7 +151,7 @@ export function Nutrition({ token, onUnauthorized }: { token: string; onUnauthor
   const shownGoals = dayGoals ?? goals
 
   if (!meals || !goals || !shownGoals) {
-    return error ? <div className="error" role="alert">{error}</div> : <Skeleton rows={3} label="Cargando nutrición" />
+    return error ? <div className="error" role="alert">{error}</div> : <Skeleton rows={3} label={tr('Cargando nutrición', 'Loading nutrition')} />
   }
 
   const kcalPct = shownGoals.kcal > 0 ? (consumed.kcal / shownGoals.kcal) * 100 : 0
@@ -160,14 +161,14 @@ export function Nutrition({ token, onUnauthorized }: { token: string; onUnauthor
     <div className="nutrition">
       {error && <div className="error" role="alert">{error}</div>}
 
-      <div className="day-picker card" role="group" aria-label="Día">
-        <button className="icon-btn soft" onClick={() => setDate(addDays(date, -1))} aria-label="Día anterior"><Icon name="chevronLeft" /></button>
+      <div className="day-picker card" role="group" aria-label={tr('Día', 'Day')}>
+        <button className="icon-btn soft" onClick={() => setDate(addDays(date, -1))} aria-label={tr('Día anterior', 'Previous day')}><Icon name="chevronLeft" /></button>
         <label className="day-label">
-          <span className="day-name">{date === today ? 'Hoy' : fmtDay(date)}</span>
-          <input type="date" value={date} max={today} onChange={(e) => e.target.value && setDate(e.target.value)} aria-label="Elegir fecha" />
+          <span className="day-name">{date === today ? tr('Hoy', 'Today') : fmtDay(date)}</span>
+          <input type="date" value={date} max={today} onChange={(e) => e.target.value && setDate(e.target.value)} aria-label={tr('Elegir fecha', 'Choose date')} />
         </label>
-        <button className="icon-btn soft" onClick={() => setDate(addDays(date, 1))} disabled={date >= today} aria-label="Día siguiente"><Icon name="chevronRight" /></button>
-        {date !== today && <button className="btn ghost today-btn" onClick={() => setDate(today)}>Hoy</button>}
+        <button className="icon-btn soft" onClick={() => setDate(addDays(date, 1))} disabled={date >= today} aria-label={tr('Día siguiente', 'Next day')}><Icon name="chevronRight" /></button>
+        {date !== today && <button className="btn ghost today-btn" onClick={() => setDate(today)}>{tr('Hoy', 'Today')}</button>}
       </div>
 
       <section className="card summary-card" aria-labelledby="sum-title">
@@ -175,27 +176,27 @@ export function Nutrition({ token, onUnauthorized }: { token: string; onUnauthor
           <div className="card-title">
             <span className="card-icon"><Icon name="target" size={18} /></span>
             <div>
-              <h2 id="sum-title">{date === today ? 'Resumen de hoy' : `Resumen del ${fmtDayShort(date)}`}</h2>
+              <h2 id="sum-title">{date === today ? tr('Resumen de hoy', "Today's summary") : `${tr('Resumen del', 'Summary for')} ${fmtDayShort(date)}`}</h2>
               <p className="subtitle">
-                {logs ? `${logs.length} ${logs.length === 1 ? 'comida registrada' : 'comidas registradas'}` : 'Cargando…'}
-                {date !== today && dayGoals && ' · objetivos vigentes ese día'}
+                {logs ? `${logs.length} ${logs.length === 1 ? tr('comida registrada', 'meal logged') : tr('comidas registradas', 'meals logged')}` : tr('Cargando…', 'Loading…')}
+                {date !== today && dayGoals && tr(' · objetivos vigentes ese día', ' · goals in effect that day')}
               </p>
             </div>
           </div>
         </header>
         <div className="summary-body">
           <ProgressRing pct={kcalPct} over={kcalLeft < 0}
-            label={`Calorías: ${fmtInt(consumed.kcal)} de ${fmtInt(shownGoals.kcal)} kcal (${fmtInt(kcalPct)} %)`}>
+            label={`${tr('Calorías', 'Calories')}: ${fmtInt(consumed.kcal)} ${tr('de', 'of')} ${fmtInt(shownGoals.kcal)} kcal (${fmtInt(kcalPct)} %)`}>
             <span className="pring-value-text">{fmtInt(consumed.kcal)}</span>
-            <span className="pring-goal">de {fmtInt(shownGoals.kcal)} kcal</span>
+            <span className="pring-goal">{tr('de', 'of')} {fmtInt(shownGoals.kcal)} kcal</span>
             <span className={`pring-left${kcalLeft < 0 ? ' over' : ''}`}>
-              {kcalLeft < 0 ? `+${fmtInt(-kcalLeft)} kcal de más` : `Quedan ${fmtInt(kcalLeft)} kcal`} · {fmtInt(kcalPct)} %
+              {kcalLeft < 0 ? tr(`+${fmtInt(-kcalLeft)} kcal de más`, `${fmtInt(-kcalLeft)} kcal over`) : tr(`Quedan ${fmtInt(kcalLeft)} kcal`, `${fmtInt(kcalLeft)} kcal left`)} · {fmtInt(kcalPct)} %
             </span>
           </ProgressRing>
           <div className="macro-bars">
-            <MacroBar label="Proteínas" tone="protein" unit="g" value={consumed.proteinG} goal={shownGoals.proteinG} />
-            <MacroBar label="Carbohidratos" tone="carbs" unit="g" value={consumed.carbsG} goal={shownGoals.carbsG} />
-            <MacroBar label="Grasas" tone="fat" unit="g" value={consumed.fatG} goal={shownGoals.fatG} />
+            <MacroBar label={tr('Proteínas', 'Protein')} tone="protein" unit="g" value={consumed.proteinG} goal={shownGoals.proteinG} />
+            <MacroBar label={tr('Carbohidratos', 'Carbs')} tone="carbs" unit="g" value={consumed.carbsG} goal={shownGoals.carbsG} />
+            <MacroBar label={tr('Grasas', 'Fat')} tone="fat" unit="g" value={consumed.fatG} goal={shownGoals.fatG} />
           </div>
         </div>
       </section>
@@ -212,7 +213,7 @@ export function Nutrition({ token, onUnauthorized }: { token: string; onUnauthor
                 <header className="meal-group-head">
                   <span className={`cat-icon cat-${cat.key.toLowerCase()}`}><Icon name={CATEGORY_ICON[cat.key]} /></span>
                   <h2 id={`cat-${cat.key}`}>{cat.label}</h2>
-                  {doneCount > 0 && <Badge tone="teal" icon="check">{doneCount} registrada{doneCount > 1 ? 's' : ''}</Badge>}
+                  {doneCount > 0 && <Badge tone="teal" icon="check">{doneCount} {tr(doneCount > 1 ? 'registradas' : 'registrada', 'logged')}</Badge>}
                 </header>
                 <div className="meal-grid">
                   {sorted.map((meal) => (
@@ -235,30 +236,30 @@ export function Nutrition({ token, onUnauthorized }: { token: string; onUnauthor
               <div className="card-title">
                 <span className="card-icon"><Icon name="check" size={18} /></span>
                 <div>
-                  <h2 id="day-logs">Registrado {date === today ? 'hoy' : `el ${fmtDayShort(date)}`}</h2>
-                  <p className="subtitle">Ajusta las raciones o elimina lo que no hayas comido</p>
+                  <h2 id="day-logs">{tr('Registrado', 'Logged')} {date === today ? tr('hoy', 'today') : `${tr('el', 'on')} ${fmtDayShort(date)}`}</h2>
+                  <p className="subtitle">{tr('Ajusta las raciones o elimina lo que no hayas comido', 'Adjust servings or remove what you didn\'t eat')}</p>
                 </div>
               </div>
             </header>
             {!logs ? <div className="skeleton skeleton-block small" aria-busy="true" /> : logs.length === 0 ? (
-              <EmptyState icon="bowl" title="Nada registrado este día">Marca una comida del plan o añade otra.</EmptyState>
+              <EmptyState icon="bowl" title={tr('Nada registrado este día', 'Nothing logged this day')}>{tr('Marca una comida del plan o añade otra.', 'Tick a meal from the plan or add another.')}</EmptyState>
             ) : (
               <ul className="log-list">
                 {logs.map((log) => (
                   <li key={log.id} className={busy.has(log.id) ? 'pending' : undefined}>
                     <div className="log-main">
-                      <span className={log.mealCode ? 'code-badge' : 'code-badge custom'}>{log.mealCode ?? 'Otra'}</span>
+                      <span className={log.mealCode ? 'code-badge' : 'code-badge custom'}>{log.mealCode ?? tr('Otra', 'Other')}</span>
                       <span className="log-name">{log.mealName}</span>
-                      {!log.mealCode && <Badge tone="amber">Personalizada</Badge>}
+                      {!log.mealCode && <Badge tone="amber">{tr('Personalizada', 'Custom')}</Badge>}
                     </div>
                     <div className="log-actions">
-                      <div className="stepper" role="group" aria-label={`Raciones de ${logLabel(log)}`}>
-                        <button onClick={() => changeServings(log, log.servings - SERVING_STEP)} disabled={log.servings <= SERVING_STEP || busy.has(log.id)} aria-label="Menos"><Icon name="minus" size={16} /></button>
+                      <div className="stepper" role="group" aria-label={`${tr('Raciones de', 'Servings of')} ${logLabel(log)}`}>
+                        <button onClick={() => changeServings(log, log.servings - SERVING_STEP)} disabled={log.servings <= SERVING_STEP || busy.has(log.id)} aria-label={tr('Menos', 'Less')}><Icon name="minus" size={16} /></button>
                         <span aria-live="polite">{fmtQty(log.servings)}×</span>
-                        <button onClick={() => changeServings(log, log.servings + SERVING_STEP)} disabled={log.servings >= 10 || busy.has(log.id)} aria-label="Más"><Icon name="plus" size={16} /></button>
+                        <button onClick={() => changeServings(log, log.servings + SERVING_STEP)} disabled={log.servings >= 10 || busy.has(log.id)} aria-label={tr('Más', 'More')}><Icon name="plus" size={16} /></button>
                       </div>
                       <span className="log-kcal"><strong>{fmtInt(log.total.kcal)}</strong> kcal</span>
-                      <button className="icon-btn danger" onClick={() => remove(log)} disabled={busy.has(log.id)} aria-label={`Eliminar ${logLabel(log)}`} title="Eliminar">
+                      <button className="icon-btn danger" onClick={() => remove(log)} disabled={busy.has(log.id)} aria-label={`${tr('Eliminar', 'Remove')} ${logLabel(log)}`} title={tr('Eliminar', 'Remove')}>
                         <Icon name="trash" size={18} />
                       </button>
                     </div>
@@ -279,7 +280,7 @@ export function Nutrition({ token, onUnauthorized }: { token: string; onUnauthor
       {toast && (
         <div className="toast" role="status">
           <span className="toast-text"><Icon name="check" size={18} /> {toast.text}</span>
-          {toast.undo && <button className="link-btn" onClick={toast.undo}>Deshacer</button>}
+          {toast.undo && <button className="link-btn" onClick={toast.undo}>{tr('Deshacer', 'Undo')}</button>}
         </div>
       )}
     </div>
@@ -299,11 +300,11 @@ function MacroBar({ label, tone, unit, value, goal }: { label: string; tone: str
         <span className="macro-value"><strong>{fmt(value)}</strong> / {fmt(goal)} {unit}</span>
       </div>
       <div className="bar" role="progressbar" aria-label={label} aria-valuemin={0} aria-valuemax={goal} aria-valuenow={value}
-        aria-valuetext={`${fmt(value)} de ${fmt(goal)} ${unit}`}>
+        aria-valuetext={`${fmt(value)} ${tr('de', 'of')} ${fmt(goal)} ${unit}`}>
         <div className="bar-fill" style={{ width: `${Math.min(pct, 100)}%` }} />
       </div>
       <div className="macro-hint">
-        {over > 0 ? `+${fmt(over)} ${unit} por encima del objetivo (${fmtInt(pct)} %)` : `Quedan ${fmt(-over)} ${unit} · ${fmtInt(pct)} %`}
+        {over > 0 ? tr(`+${fmt(over)} ${unit} por encima del objetivo (${fmtInt(pct)} %)`, `${fmt(over)} ${unit} over goal (${fmtInt(pct)} %)`) : tr(`Quedan ${fmt(-over)} ${unit} · ${fmtInt(pct)} %`, `${fmt(-over)} ${unit} left · ${fmtInt(pct)} %`)}
       </div>
     </div>
   )
@@ -321,8 +322,8 @@ function MealCard({ meal, planned, logged, busy, loading, onAdd, onUndo }: {
     <article className={`meal-card ${state}`}>
       <header className="meal-head">
         <span className="code-badge">{meal.code}</span>
-        {planned && <Badge tone="blue" icon="sparkle" title="Lo propone el menú semanal para este día">Plan del día</Badge>}
-        {done ? <Badge tone="teal" icon="check">Registrada</Badge> : planned && <Badge tone="amber">Pendiente</Badge>}
+        {planned && <Badge tone="blue" icon="sparkle" title={tr('Lo propone el menú semanal para este día', 'Suggested by the weekly menu for this day')}>{tr('Plan del día', "Today's plan")}</Badge>}
+        {done ? <Badge tone="teal" icon="check">{tr('Registrada', 'Logged')}</Badge> : planned && <Badge tone="amber">{tr('Pendiente', 'Pending')}</Badge>}
       </header>
       <h3>{meal.name}</h3>
       <p className="ingredients">{meal.ingredients}</p>
@@ -330,16 +331,16 @@ function MealCard({ meal, planned, logged, busy, loading, onAdd, onUndo }: {
         <div className="mm-kcal"><dt>kcal</dt><dd>{fmtInt(m.kcal)}</dd></div>
         <div className="mm-protein"><dt>Prot.</dt><dd>{fmtNum(m.proteinG)} g</dd></div>
         <div className="mm-carbs"><dt>Carb.</dt><dd>{fmtNum(m.carbsG)} g</dd></div>
-        <div className="mm-fat"><dt>Grasa</dt><dd>{fmtNum(m.fatG)} g</dd></div>
+        <div className="mm-fat"><dt>{tr('Grasa', 'Fat')}</dt><dd>{fmtNum(m.fatG)} g</dd></div>
       </dl>
-      {done && <p className="meal-status" aria-live="polite"><Icon name="check" size={16} /> Registrada · {fmtServings(servings)}</p>}
+      {done && <p className="meal-status" aria-live="polite"><Icon name="check" size={16} /> {tr('Registrada', 'Logged')} · {fmtServings(servings)}</p>}
       <div className="meal-actions">
         <button className={done ? 'btn ghost big-btn' : 'btn big-btn'} onClick={onAdd} disabled={busy || loading} aria-busy={busy}>
           {!busy && <Icon name={done ? 'plus' : 'check'} size={18} />}
-          {busy ? 'Guardando…' : done ? 'Registrar otra vez' : 'Marcar como realizada'}
+          {busy ? tr('Guardando…', 'Saving…') : done ? tr('Registrar otra vez', 'Log again') : tr('Marcar como realizada', 'Mark as eaten')}
         </button>
         {done && (
-          <button className="btn ghost" onClick={() => onUndo(logged[logged.length - 1])} disabled={busy}>Deshacer</button>
+          <button className="btn ghost" onClick={() => onUndo(logged[logged.length - 1])} disabled={busy}>{tr('Deshacer', 'Undo')}</button>
         )}
       </div>
     </article>
@@ -353,12 +354,12 @@ function History({ days, selected, onSelect }: { days: DaySummary[]; selected: s
         <div className="card-title">
           <span className="card-icon"><Icon name="history" size={18} /></span>
           <div>
-            <h2 id="hist-title">Historial</h2>
-            <p className="subtitle">Últimos 30 días con registros · pulsa un día para verlo o corregirlo</p>
+            <h2 id="hist-title">{tr('Historial', 'History')}</h2>
+            <p className="subtitle">{tr('Últimos 30 días con registros · pulsa un día para verlo o corregirlo', 'Last 30 days with entries · tap a day to view or fix it')}</p>
           </div>
         </div>
       </header>
-      {days.length === 0 ? <EmptyState icon="calendar" title="Aún no hay días registrados" /> : (
+      {days.length === 0 ? <EmptyState icon="calendar" title={tr('Aún no hay días registrados', 'No days logged yet')} /> : (
         <ul className="history-list">
           {days.map((d) => {
             const pct = d.goals.kcal > 0 ? (d.consumed.kcal / d.goals.kcal) * 100 : 0
@@ -399,15 +400,15 @@ function GoalsForm({ goals, isDefault, onSave }: { goals: Goals; isDefault: bool
   const fromMacros = Math.round(parsed.proteinG * 4 + parsed.fatG * 9 + parsed.carbsG * 4)
 
   const fields: { key: keyof Goals; label: string; unit: string; step: string }[] = [
-    { key: 'kcal', label: 'Calorías', unit: 'kcal', step: '1' },
-    { key: 'proteinG', label: 'Proteínas', unit: 'g', step: '0.1' },
-    { key: 'fatG', label: 'Grasas', unit: 'g', step: '0.1' },
-    { key: 'carbsG', label: 'Carbohidratos', unit: 'g', step: '0.1' },
+    { key: 'kcal', label: tr('Calorías', 'Calories'), unit: 'kcal', step: '1' },
+    { key: 'proteinG', label: tr('Proteínas', 'Protein'), unit: 'g', step: '0.1' },
+    { key: 'fatG', label: tr('Grasas', 'Fat'), unit: 'g', step: '0.1' },
+    { key: 'carbsG', label: tr('Carbohidratos', 'Carbs'), unit: 'g', step: '0.1' },
   ]
 
   return (
     <details className="card goals-card">
-      <summary><span className="card-icon"><Icon name="target" size={18} /></span><h2>Objetivos diarios</h2><span className="subtitle">{isDefault ? 'Valores iniciales del plan' : 'Personalizados'}</span><Icon name="chevronDown" size={18} className="summary-chev" /></summary>
+      <summary><span className="card-icon"><Icon name="target" size={18} /></span><h2>{tr('Objetivos diarios', 'Daily goals')}</h2><span className="subtitle">{isDefault ? tr('Valores iniciales del plan', 'Initial plan values') : tr('Personalizados', 'Custom')}</span><Icon name="chevronDown" size={18} className="summary-chev" /></summary>
       <form className="goals-form" onSubmit={async (e) => {
         e.preventDefault()
         if (!valid) return
@@ -426,12 +427,12 @@ function GoalsForm({ goals, isDefault, onSave }: { goals: Goals; isDefault: bool
           </label>
         ))}
         <p className="footnote">
-          Con los macros indicados salen ~{fmtInt(fromMacros)} kcal (4/9/4 kcal por gramo). Se guarda exactamente lo que escribas.
-          Los cambios valen desde hoy: los días anteriores se siguen comparando con los objetivos que tenían.
+          {tr(`Con los macros indicados salen ~${fmtInt(fromMacros)} kcal (4/9/4 kcal por gramo). Se guarda exactamente lo que escribas. Los cambios valen desde hoy: los días anteriores se siguen comparando con los objetivos que tenían.`,
+            `These macros add up to ~${fmtInt(fromMacros)} kcal (4/9/4 kcal per gram). What you type is saved as is. Changes apply from today: earlier days are still compared with the goals they had.`)}
         </p>
         <div className="goals-actions">
-          <button className="btn" type="submit" disabled={!valid || saving}>{saving ? 'Guardando…' : 'Guardar objetivos'}</button>
-          <button className="btn ghost" type="button" onClick={() => setForm(toForm(goals))}>Descartar cambios</button>
+          <button className="btn" type="submit" disabled={!valid || saving}>{saving ? tr('Guardando…', 'Saving…') : tr('Guardar objetivos', 'Save goals')}</button>
+          <button className="btn ghost" type="button" onClick={() => setForm(toForm(goals))}>{tr('Descartar cambios', 'Discard changes')}</button>
         </div>
       </form>
     </details>
@@ -452,15 +453,15 @@ function CustomMealForm({ busy, disabled, onAdd }: { busy: boolean; disabled: bo
   const set = (k: keyof typeof EMPTY_CUSTOM) => (e: { target: { value: string } }) => setForm((s) => ({ ...s, [k]: e.target.value }))
 
   const fields: { key: 'kcal' | 'proteinG' | 'fatG' | 'carbsG'; label: string; unit: string; max: number }[] = [
-    { key: 'kcal', label: 'Calorías', unit: 'kcal', max: 5000 },
-    { key: 'proteinG', label: 'Proteínas', unit: 'g', max: 500 },
-    { key: 'fatG', label: 'Grasas', unit: 'g', max: 500 },
-    { key: 'carbsG', label: 'Carbohidratos', unit: 'g', max: 500 },
+    { key: 'kcal', label: tr('Calorías', 'Calories'), unit: 'kcal', max: 5000 },
+    { key: 'proteinG', label: tr('Proteínas', 'Protein'), unit: 'g', max: 500 },
+    { key: 'fatG', label: tr('Grasas', 'Fat'), unit: 'g', max: 500 },
+    { key: 'carbsG', label: tr('Carbohidratos', 'Carbs'), unit: 'g', max: 500 },
   ]
 
   return (
     <details className="card goals-card">
-      <summary><span className="card-icon tone-amber"><Icon name="plus" size={18} /></span><h2>Otra comida</h2><span className="subtitle">Algo fuera del plan, con sus valores</span><Icon name="chevronDown" size={18} className="summary-chev" /></summary>
+      <summary><span className="card-icon tone-amber"><Icon name="plus" size={18} /></span><h2>{tr('Otra comida', 'Other food')}</h2><span className="subtitle">{tr('Algo fuera del plan, con sus valores', 'Something outside the plan, with its values')}</span><Icon name="chevronDown" size={18} className="summary-chev" /></summary>
       <form className="goals-form" onSubmit={async (e) => {
         e.preventDefault()
         if (!valid || busy) return
@@ -468,13 +469,13 @@ function CustomMealForm({ busy, disabled, onAdd }: { busy: boolean; disabled: bo
         setForm(EMPTY_CUSTOM)
       }}>
         <label className="goal-field wide">
-          <span>Nombre</span>
+          <span>{tr('Nombre', 'Name')}</span>
           <span className="input-unit">
-            <input type="text" value={form.name} onChange={set('name')} maxLength={100} required placeholder="p. ej. Bocadillo de tortilla" autoComplete="off" />
+            <input type="text" value={form.name} onChange={set('name')} maxLength={100} required placeholder={tr('p. ej. Bocadillo de tortilla', 'e.g. Omelette sandwich')} autoComplete="off" />
           </span>
         </label>
         <label className="goal-field">
-          <span>Raciones</span>
+          <span>{tr('Raciones', 'Servings')}</span>
           <span className="input-unit">
             <input type="number" inputMode="decimal" min={0.05} max={10} step="any" value={form.servings} onChange={set('servings')} required />
             <span>×</span>
@@ -482,17 +483,17 @@ function CustomMealForm({ busy, disabled, onAdd }: { busy: boolean; disabled: bo
         </label>
         {fields.map((f) => (
           <label key={f.key} className="goal-field">
-            <span>{f.label} <small className="muted">por ración</small></span>
+            <span>{f.label} <small className="muted">{tr('por ración', 'per serving')}</small></span>
             <span className="input-unit">
               <input type="number" inputMode="decimal" min={0} max={f.max} step="any" value={form[f.key]} onChange={set(f.key)} required />
               <span>{f.unit}</span>
             </span>
           </label>
         ))}
-        <p className="footnote">Escribe los valores de la etiqueta o de tu fuente; el panel no los calcula ni los rellena.</p>
+        <p className="footnote">{tr('Escribe los valores de la etiqueta o de tu fuente; el panel no los calcula ni los rellena.', 'Type the values from the label or your source; the dashboard does not calculate or fill them in.')}</p>
         <div className="goals-actions">
-          <button className="btn" type="submit" disabled={!valid || busy || disabled}>{busy ? 'Guardando…' : 'Registrar comida'}</button>
-          <button className="btn ghost" type="button" onClick={() => setForm(EMPTY_CUSTOM)}>Vaciar</button>
+          <button className="btn" type="submit" disabled={!valid || busy || disabled}>{busy ? tr('Guardando…', 'Saving…') : tr('Registrar comida', 'Log food')}</button>
+          <button className="btn ghost" type="button" onClick={() => setForm(EMPTY_CUSTOM)}>{tr('Vaciar', 'Clear')}</button>
         </div>
       </form>
     </details>

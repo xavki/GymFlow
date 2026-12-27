@@ -1,3 +1,4 @@
+import { locale, tr } from '../i18n'
 import { useState } from 'react'
 import { Tooltip, TooltipRow } from './common'
 import { linear, niceTicks, useWidth } from './geometry'
@@ -19,14 +20,14 @@ interface Props {
 }
 
 const M = { top: 12, right: 64, bottom: 28, left: 48 }
-const fmtX = new Intl.DateTimeFormat('es', { day: 'numeric', month: 'short' })
+const fmtX = new Intl.DateTimeFormat(locale, { day: 'numeric', month: 'short' })
 
 export function LineChart({ series, format, height = 240, zeroBased = false, area = false }: Props) {
   const [ref, width] = useWidth<HTMLDivElement>()
   const [hover, setHover] = useState<number | null>(null)
 
   const all = series.flatMap((s) => s.points)
-  if (!all.length) return <div ref={ref} className="empty">Sin datos en este rango</div>
+  if (!all.length) return <div ref={ref} className="empty">{tr('Sin datos en este rango', 'No data in this range')}</div>
 
   const xs = [...new Set(all.map((p) => p.x.getTime()))].sort((a, b) => a - b)
   const ysAll = all.map((p) => p.y)
@@ -110,7 +111,7 @@ export function LineChart({ series, format, height = 240, zeroBased = false, are
           <rect
             x={M.left} y={M.top} width={innerW} height={innerH} fill="transparent"
             onPointerMove={onMove} onPointerLeave={() => setHover(null)}
-            tabIndex={0} className="hit" aria-label="Recorrer valores con las flechas"
+            tabIndex={0} className="hit" aria-label={tr('Recorrer valores con las flechas', 'Browse values with the arrow keys')}
             onFocus={() => setHover(xs.length - 1)} onBlur={() => setHover(null)}
             onKeyDown={(e) => {
               if (e.key === 'ArrowLeft') setHover((h) => Math.max(0, (h ?? 0) - 1))
@@ -121,7 +122,7 @@ export function LineChart({ series, format, height = 240, zeroBased = false, are
       )}
       {hx != null && (
         <Tooltip x={x(hx)} y={M.top + (series.length > 1 ? 28 : 0)} width={width}>
-          <div className="tt-title">{new Intl.DateTimeFormat('es', { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' }).format(new Date(hx))}</div>
+          <div className="tt-title">{new Intl.DateTimeFormat(locale, { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' }).format(new Date(hx))}</div>
           {series.map((s) => {
             const p = s.points.find((p) => p.x.getTime() === hx)
             return <TooltipRow key={s.id} color={s.color} value={p ? format(p.y) : '—'} label={s.label} />

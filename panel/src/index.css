@@ -719,3 +719,6 @@ table.sets th, table.sets td { padding: 6px 8px; border-bottom-color: var(--bord
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; }
 }
+
+/* Selector de idioma */
+.lang-btn { font-size: 0.75rem; font-weight: 700; }

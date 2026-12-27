@@ -1,3 +1,4 @@
+import { groupLabel, tr } from '../i18n'
 import { Icon } from '../icons'
 import { fmtDuration, fmtInt, fmtNum } from '../stats'
 import type { ExportRoutine } from '../types'
@@ -7,7 +8,7 @@ import { Badge, EmptyState } from '../ui'
 
 type RoutineSet = ExportRoutine['exercises'][number]['sets'][number]
 
-const TYPE: Record<string, string> = { WARMUP: 'Calent.', DROP_SET: 'Drop', FAILURE: 'Fallo' }
+const TYPE: Record<string, string> = { WARMUP: tr('Calent.', 'Warm-up'), DROP_SET: 'Drop', FAILURE: tr('Fallo', 'Failure') }
 
 /** "60 kg × 8", "8 reps", "45 s"… según lo que tenga la serie objetivo. */
 function setText(s: RoutineSet) {
@@ -18,7 +19,7 @@ function setText(s: RoutineSet) {
 
 export function Routines({ routines }: { routines: ExportRoutine[] }) {
   if (!routines.length) {
-    return <EmptyState icon="clipboard" title="Aún no hay rutinas">Crea tus rutinas en la app y sincroniza: aparecerán aquí.</EmptyState>
+    return <EmptyState icon="clipboard" title={tr('Aún no hay rutinas', 'No routines yet')}>{tr('Crea tus rutinas en la app y sincroniza: aparecerán aquí.', 'Create your routines in the app and sync: they will show up here.')}</EmptyState>
   }
 
   return (
@@ -32,11 +33,11 @@ export function Routines({ routines }: { routines: ExportRoutine[] }) {
             <header className="routine-head">
               <span className="routine-icon"><Icon name="clipboard" size={22} /></span>
               <div className="routine-title">
-                <h2>{r.name || 'Rutina'}</h2>
-                <p className="subtitle">{fmtInt(exercises.length)} ejercicios · {fmtInt(sets)} series</p>
+                <h2>{r.name || tr('Rutina', 'Routine')}</h2>
+                <p className="subtitle">{fmtInt(exercises.length)} {tr('ejercicios', 'exercises')} · {fmtInt(sets)} {tr('series', 'sets')}</p>
               </div>
             </header>
-            {groups.length > 0 && <div className="chips">{groups.map((g) => <Badge key={g}>{g}</Badge>)}</div>}
+            {groups.length > 0 && <div className="chips">{groups.map((g) => <Badge key={g}>{groupLabel(g)}</Badge>)}</div>}
             <ol className="routine-exercises">
               {exercises.map((e, i) => (
                 <li key={e.id}>
@@ -49,7 +50,7 @@ export function Routines({ routines }: { routines: ExportRoutine[] }) {
                           {setText(s)}{TYPE[s.type] && <em>{TYPE[s.type]}</em>}
                         </span>
                       ))}
-                      {!e.sets.length && <span className="muted small">Sin series definidas</span>}
+                      {!e.sets.length && <span className="muted small">{tr('Sin series definidas', 'No sets defined')}</span>}
                     </div>
                     {e.notes && <p className="muted small">{e.notes}</p>}
                   </div>

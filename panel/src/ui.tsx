@@ -1,3 +1,4 @@
+import { tr } from './i18n'
 import { useState, type ReactNode } from 'react'
 import { Icon, type IconName } from './icons'
 
@@ -32,7 +33,7 @@ export function ChartCard({ title, subtitle, table, children, wide = false, icon
         </div>
         {table && (
           <button className="link-btn" onClick={() => setAsTable((v) => !v)} aria-pressed={asTable}>
-            {asTable ? 'Ver gráfico' : 'Ver tabla'}
+            {asTable ? tr('Ver gráfico', 'View chart') : tr('Ver tabla', 'View table')}
           </button>
         )}
       </header>
@@ -84,7 +85,7 @@ export function EmptyState({ icon, title, children }: { icon: IconName; title: s
 }
 
 /** Bloques grises animados mientras llegan los datos (la animación se apaga con "reducir movimiento"). */
-export function Skeleton({ rows = 3, label = 'Cargando…' }: { rows?: number; label?: string }) {
+export function Skeleton({ rows = 3, label = tr('Cargando…', 'Loading…') }: { rows?: number; label?: string }) {
   return (
     <div className="skeleton-wrap" aria-busy="true" aria-label={label}>
       <div className="skeleton skeleton-hero" />

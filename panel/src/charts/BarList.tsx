@@ -1,3 +1,4 @@
+import { tr } from '../i18n'
 import { useState } from 'react'
 import { Tooltip } from './common'
 import { roundedRightRect, useWidth } from './geometry'
@@ -17,7 +18,7 @@ const VALUE_W = 56
 export function BarList({ data, format, color = 'var(--series-1)' }: Props) {
   const [ref, width] = useWidth<HTMLDivElement>()
   const [hover, setHover] = useState<number | null>(null)
-  if (!data.length) return <div ref={ref} className="empty">Sin datos en este rango</div>
+  if (!data.length) return <div ref={ref} className="empty">{tr('Sin datos en este rango', 'No data in this range')}</div>
 
   const max = Math.max(...data.map((d) => d.value))
   const total = data.reduce((a, d) => a + d.value, 0)
@@ -51,7 +52,7 @@ export function BarList({ data, format, color = 'var(--series-1)' }: Props) {
       {hover != null && (
         <Tooltip x={LABEL_W + (data[hover].value / max) * barMax} y={hover * ROW} width={width}>
           <div className="tt-title">{data[hover].label}</div>
-          <div className="tt-row"><strong>{format(data[hover].value)}</strong><span className="tt-label">{Math.round((data[hover].value / total) * 100)} % del total</span></div>
+          <div className="tt-row"><strong>{format(data[hover].value)}</strong><span className="tt-label">{Math.round((data[hover].value / total) * 100)} % {tr('del total', 'of total')}</span></div>
         </Tooltip>
       )}
     </div>

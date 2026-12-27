@@ -1,68 +1,71 @@
 # GymFlow Panel
 
-Panel web con las estadísticas de tus entrenos: volumen semanal, calendario, series por grupo
-muscular, progresión de fuerza por ejercicio (1RM estimado, récords), peso corporal y el detalle
-de cada entreno.
+Web dashboard with your training statistics: weekly volume, calendar, sets per muscle group,
+strength progress per exercise (estimated 1RM, records), body weight and the detail of each
+workout.
 
-Lee el JSON que exporta la app (**Perfil → Exportar datos → JSON**). Todo se procesa en el
-navegador; el archivo no se sube a ningún sitio. El último archivo abierto se recuerda en ese
-navegador.
+It reads the JSON exported by the app (**Profile → Export data → JSON**). Everything is processed
+in the browser; the file is not uploaded anywhere. The last file you opened is remembered in that
+browser.
 
-## Uso
+Available in English and Spanish: it follows the browser language and has a switch.
+
+## Usage
 
 ```bash
 npm install
 npm run dev          # http://localhost:5173
 ```
 
-- `http://localhost:5173/?demo` abre el panel con datos de ejemplo.
-- `?tab=overview|workouts|routines|exercises|body|nutrition` abre directamente esa vista; `?theme=dark|light` fuerza el tema.
+- `http://localhost:5173/?demo` opens the dashboard with sample data.
+- `?tab=overview|workouts|routines|exercises|body|nutrition` opens that view directly; `?theme=dark|light` forces the theme; `?lang=en|es` forces the language.
 
-Para generar la versión estática (carpeta `dist/`, se puede servir desde cualquier sitio):
+To build the static version (`dist/` folder, can be served from anywhere):
 
 ```bash
 npm run build
 ```
 
-## Estructura
+## Structure
 
-| Archivo | Qué hace |
+| File | What it does |
 |---|---|
-| `src/types.ts` | Formato de la exportación (`schemaVersion` 1), igual que `DataExporter.kt` de la app |
-| `src/data.ts` | Leer/validar el JSON, recordarlo en el navegador y los datos de ejemplo |
-| `src/stats.ts` | Cálculos: volumen, series efectivas, 1RM (Brzycki ≤ 12 reps), récords, rachas |
-| `src/charts/` | Gráficos en SVG propio (líneas, columnas, barras, calendario) con tooltip y teclado |
-| `src/views/` | Vistas: Resumen, Entrenos, Rutinas, Ejercicios y Cuerpo (Estadísticas), Nutrición |
-| `src/ui.tsx` | Componentes compartidos: tarjetas, cifras, etiquetas, estados vacíos, esqueletos de carga, anillo de progreso |
-| `src/icons.tsx` | Iconos SVG propios (sin dependencias) |
-| `src/theme.ts`, `public/theme-init.js` | Tema claro/oscuro |
-| `src/navigation.ts` | Secciones, pestañas y lectura de `?tab=` |
-| `tests/` | Pruebas sin dependencias (`npm test`, ejecutor de Node): tema y navegación |
+| `src/types.ts` | Export format (`schemaVersion` 1), same as the app's `DataExporter.kt` |
+| `src/data.ts` | Read/validate the JSON, remember it in the browser, and the sample data |
+| `src/stats.ts` | Calculations: volume, working sets, 1RM (Brzycki ≤ 12 reps), records, streaks |
+| `src/charts/` | Own SVG charts (lines, columns, bars, calendar) with tooltip and keyboard support |
+| `src/views/` | Views: Summary, Workouts, Routines, Exercises and Body (Statistics), Nutrition |
+| `src/ui.tsx` | Shared components: cards, figures, badges, empty states, loading skeletons, progress ring |
+| `src/icons.tsx` | Own SVG icons (no dependencies) |
+| `src/i18n.ts` | English/Spanish texts and locale |
+| `src/theme.ts`, `public/theme-init.js` | Light/dark theme |
+| `src/navigation.ts` | Sections, tabs and `?tab=` parsing |
+| `tests/` | Dependency-free tests (`npm test`, Node test runner): theme and navigation |
 
-Reglas de cálculo (las mismas que la app): las series de calentamiento no cuentan para volumen,
-series ni récords; el 1RM estimado solo usa series de 1 a 12 repeticiones.
+Calculation rules (the same as the app): warm-up sets do not count towards volume, sets or
+records; the estimated 1RM only uses sets of 1 to 12 repetitions.
 
-Cuando exista el backend, basta con añadir en `src/data.ts` una función que devuelva el mismo
-`GymExport` desde la API: el resto del panel no cambia.
+When the backend exists, it is enough to add a function in `src/data.ts` that returns the same
+`GymExport` from the API: the rest of the dashboard does not change.
 
-## Nutrición
+## Nutrition
 
-Pestaña **Nutrición** (solo con el panel vinculado a tu servidor): objetivos diarios, registro
-rápido de las comidas del plan (D1–D3, C1–C4, M1–M3, Cn1–Cn4), ajuste de raciones, historial
-de los últimos 30 días y edición de objetivos. A diferencia del resto del panel, esta pestaña
-**escribe** en el servidor (`/api/nutrition/*`): PostgreSQL es la fuente de verdad y el
-navegador no guarda nada. Cada registro lleva un UUID generado aquí, así que un reintento
-no crea duplicados. `?tab=nutrition` abre directamente esta pestaña.
+**Nutrition** tab (only when the dashboard is linked to your server): daily goals, quick logging
+of the plan's meals (D1–D3, C1–C4, M1–M3, Cn1–Cn4), serving adjustment, history of the last
+30 days and goal editing. Unlike the rest of the dashboard, this tab **writes** to the server
+(`/api/nutrition/*`): PostgreSQL is the source of truth and the browser stores nothing. Each entry
+carries a UUID generated here, so a retry does not create duplicates. `?tab=nutrition` opens this
+tab directly.
 
-## Diseño
+## Design
 
-- **Navegación:** barra lateral en el ordenador (≥ 860 px) y barra inferior en el móvil con las cinco
-  secciones: Resumen, Entrenamientos, Rutinas, Estadísticas (Ejercicios y Cuerpo) y Nutrición.
-  Los enlaces `?tab=` de antes siguen valiendo.
-- **Temas:** claro por defecto; el oscuro se elige con el botón de sol/luna y se recuerda en este
-  navegador (`localStorage`, clave `gymflow-panel:theme`). No se sigue el tema del sistema.
-  `public/theme-init.js` aplica el tema antes de pintar para evitar destellos; es un archivo aparte
-  porque la CSP del servidor (`script-src 'self'`) no permite scripts en línea.
-- **Colores** (variables en `src/index.css`): azul `#3978E8` y turquesa `#19A7A0` como acentos;
-  proteínas en azul, carbohidratos en turquesa y grasas en ámbar en todas las vistas de nutrición.
-- **Rutinas:** muestra las rutinas que ya trae la exportación (`routines`); solo lectura.
+- **Navigation:** sidebar on computers (≥ 860 px) and bottom bar on phones with the five
+  sections: Summary, Workouts, Routines, Statistics (Exercises and Body) and Nutrition.
+  Older `?tab=` links still work.
+- **Themes:** light by default; dark is chosen with the sun/moon button and remembered in this
+  browser (`localStorage`, key `gymflow-panel:theme`). The system theme is not followed.
+  `public/theme-init.js` applies the theme before painting to avoid flashes; it is a separate file
+  because the server's CSP (`script-src 'self'`) does not allow inline scripts.
+- **Colours** (variables in `src/index.css`): blue `#3978E8` and teal `#19A7A0` as accents;
+  protein in blue, carbs in teal and fat in amber in every nutrition view.
+- **Routines:** shows the routines already included in the export (`routines`); read-only.

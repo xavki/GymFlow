@@ -1,18 +1,19 @@
+import { groupLabel, locale, tr } from '../i18n'
 import { useState } from 'react'
 import { Icon } from '../icons'
 import { fmtDate, fmtDuration, fmtKg, fmtNum, fmtVolume, isWorkSet, type Workout } from '../stats'
 import { EmptyState } from '../ui'
 
-const TYPE: Record<string, string> = { WARMUP: 'Calentamiento', DROP_SET: 'Drop set', FAILURE: 'Al fallo', NORMAL: '' }
-const fmtWeekday = new Intl.DateTimeFormat('es', { weekday: 'long' })
-const fmtLong = new Intl.DateTimeFormat('es', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })
-const fmtDayNum = new Intl.DateTimeFormat('es', { day: 'numeric' })
-const fmtMonth = new Intl.DateTimeFormat('es', { month: 'short' })
+const TYPE: Record<string, string> = { WARMUP: tr('Calentamiento', 'Warm-up'), DROP_SET: 'Drop set', FAILURE: tr('Al fallo', 'To failure'), NORMAL: '' }
+const fmtWeekday = new Intl.DateTimeFormat(locale, { weekday: 'long' })
+const fmtLong = new Intl.DateTimeFormat(locale, { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })
+const fmtDayNum = new Intl.DateTimeFormat(locale, { day: 'numeric' })
+const fmtMonth = new Intl.DateTimeFormat(locale, { month: 'short' })
 
 export function Workouts({ workouts }: { workouts: Workout[] }) {
   const [open, setOpen] = useState<string | null>(null)
   if (!workouts.length) {
-    return <EmptyState icon="dumbbell" title="Sin entrenamientos en este rango">Elige un rango más largo arriba o registra un entreno en la app.</EmptyState>
+    return <EmptyState icon="dumbbell" title={tr('Sin entrenamientos en este rango', 'No workouts in this range')}>{tr('Elige un rango más largo arriba o registra un entreno en la app.', 'Pick a longer range above or log a workout in the app.')}</EmptyState>
   }
 
   return (
@@ -27,12 +28,12 @@ export function Workouts({ workouts }: { workouts: Workout[] }) {
                 <span>{fmtMonth.format(w.date)}</span>
               </span>
               <span className="workout-title">
-                <strong>{w.name || 'Entreno'}</strong>
-                <span className="muted small capitalize">{fmtWeekday.format(w.date)} · {w.exercises.length} ejercicios</span>
+                <strong>{w.name || tr('Entreno', 'Workout')}</strong>
+                <span className="muted small capitalize">{fmtWeekday.format(w.date)} · {w.exercises.length} {tr('ejercicios', 'exercises')}</span>
               </span>
               <span className="workout-metrics">
                 <span className="metric"><Icon name="layers" size={15} /><strong>{fmtVolume(w.volume)}</strong></span>
-                <span className="metric"><Icon name="target" size={15} /><strong>{w.workSets}</strong> series</span>
+                <span className="metric"><Icon name="target" size={15} /><strong>{w.workSets}</strong> {tr('series', 'sets')}</span>
                 <span className="metric"><Icon name="clock" size={15} /><strong>{fmtDuration(w.durationSeconds)}</strong></span>
               </span>
               <Icon name="chevronDown" size={20} className="chev" />
@@ -40,16 +41,16 @@ export function Workouts({ workouts }: { workouts: Workout[] }) {
             {isOpen && (
               <div className="workout-body">
                 <p className="muted small capitalize">
-                  {fmtLong.format(w.date)}{w.bodyweightKg != null && <> · Peso corporal: {fmtKg(w.bodyweightKg)}</>}
+                  {fmtLong.format(w.date)}{w.bodyweightKg != null && <> · {tr('Peso corporal', 'Body weight')}: {fmtKg(w.bodyweightKg)}</>}
                 </p>
                 {w.exercises.map((e) => (
                   <div key={e.id} className="wx">
                     <div className="wx-head">
                       <strong>{e.name}</strong>
-                      {e.mainGroup && <span className="badge badge-neutral">{e.mainGroup}</span>}
+                      {e.mainGroup && <span className="badge badge-neutral">{groupLabel(e.mainGroup)}</span>}
                     </div>
                     <table className="sets">
-                      <thead><tr><th>#</th><th className="num">Kg</th><th className="num">Reps</th><th className="num">RPE</th><th>Tipo</th></tr></thead>
+                      <thead><tr><th>#</th><th className="num">Kg</th><th className="num">Reps</th><th className="num">RPE</th><th>{tr('Tipo', 'Type')}</th></tr></thead>
                       <tbody>
                         {e.sets.map((s, i) => (
                           <tr key={s.id} className={isWorkSet(s) ? undefined : 'muted'}>

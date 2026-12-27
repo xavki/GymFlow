@@ -1,3 +1,4 @@
+import { switchLang, tr } from './i18n'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import {
   UnauthorizedError, claimCode, clearLocal, clearToken, detectServer, fetchServerExport, loadLocal, loadToken,
@@ -128,14 +129,20 @@ export default function App() {
   const inR = useMemo(() => (bounds ? workouts.filter((w) => inRange(w.date, bounds)) : []), [workouts, bounds])
 
   const isDark = theme === 'dark'
-  const info = source === 'demo' ? 'Datos de ejemplo'
-    : source === 'server' ? 'En vivo desde tu servidor'
-    : data ? `Exportado el ${fmtDate(new Date(data.exportedAt))}` : ''
+  const info = source === 'demo' ? tr('Datos de ejemplo', 'Sample data')
+    : source === 'server' ? tr('En vivo desde tu servidor', 'Live from your server')
+    : data ? tr(`Exportado el ${fmtDate(new Date(data.exportedAt))}`, `Exported on ${fmtDate(new Date(data.exportedAt))}`) : ''
   const usesRange = tabUsesRange(tab)
 
   const themeButton = (
-    <button className="icon-btn" onClick={toggleTheme} aria-label={isDark ? 'Cambiar a tema claro' : 'Cambiar a tema oscuro'} title={isDark ? 'Tema claro' : 'Tema oscuro'}>
+    <button className="icon-btn" onClick={toggleTheme} aria-label={isDark ? tr('Cambiar a tema claro', 'Switch to light theme') : tr('Cambiar a tema oscuro', 'Switch to dark theme')} title={isDark ? tr('Tema claro', 'Light theme') : tr('Tema oscuro', 'Dark theme')}>
       <Icon name={isDark ? 'sun' : 'moon'} />
+    </button>
+  )
+
+  const langButton = (
+    <button className="icon-btn lang-btn" onClick={() => switchLang(source === 'demo')} aria-label={tr('Switch to English', 'Cambiar a español')} title={tr('English', 'Español')}>
+      {tr('EN', 'ES')}
     </button>
   )
 
@@ -144,23 +151,23 @@ export default function App() {
     <>
       {source === 'server' && (
         <>
-          <button className="btn ghost" onClick={refresh} disabled={loading} title="Volver a cargar los datos del servidor" aria-label="Actualizar">
+          <button className="btn ghost" onClick={refresh} disabled={loading} title={tr('Volver a cargar los datos del servidor', 'Reload the data from the server')} aria-label={tr('Actualizar', 'Refresh')}>
             <Icon name="refresh" size={18} className={loading ? 'spin' : undefined} />
-            <span className="btn-label">{loading ? 'Actualizando…' : 'Actualizar'}</span>
+            <span className="btn-label">{loading ? tr('Actualizando…', 'Updating…') : tr('Actualizar', 'Refresh')}</span>
           </button>
-          <button className="btn ghost" onClick={unpair} title="Olvidar el acceso de este navegador" aria-label="Desvincular">
-            <Icon name="unlink" size={18} /><span className="btn-label">Desvincular</span>
+          <button className="btn ghost" onClick={unpair} title={tr('Olvidar el acceso de este navegador', 'Forget this browser\'s access')} aria-label={tr('Desvincular', 'Unpair')}>
+            <Icon name="unlink" size={18} /><span className="btn-label">{tr('Desvincular', 'Unpair')}</span>
           </button>
         </>
       )}
       {source !== 'server' && (
-        <button className="btn ghost" onClick={() => fileInput.current?.click()} title="Abrir otro archivo exportado" aria-label="Cambiar archivo">
-          <Icon name="file" size={18} /><span className="btn-label">Cambiar archivo</span>
+        <button className="btn ghost" onClick={() => fileInput.current?.click()} title={tr('Abrir otro archivo exportado', 'Open another exported file')} aria-label={tr('Cambiar archivo', 'Change file')}>
+          <Icon name="file" size={18} /><span className="btn-label">{tr('Cambiar archivo', 'Change file')}</span>
         </button>
       )}
       {source === 'file' && (
-        <button className="btn ghost" onClick={() => { clearLocal(); setState({ data: null, source: 'file' }) }} title="Olvidar el archivo guardado en este navegador" aria-label="Olvidar">
-          <Icon name="trash" size={18} /><span className="btn-label">Olvidar</span>
+        <button className="btn ghost" onClick={() => { clearLocal(); setState({ data: null, source: 'file' }) }} title={tr('Olvidar el archivo guardado en este navegador', 'Forget the file saved in this browser')} aria-label={tr('Olvidar', 'Forget')}>
+          <Icon name="trash" size={18} /><span className="btn-label">{tr('Olvidar', 'Forget')}</span>
         </button>
       )}
     </>
@@ -185,50 +192,49 @@ export default function App() {
     return (
       <div className="welcome-page" onDragOver={(e) => e.preventDefault()}
         onDrop={(e) => { e.preventDefault(); const f = e.dataTransfer.files[0]; if (f) openFile(f) }}>
-        <header className="welcome-bar">{brand}{themeButton}{fileInputEl}</header>
+        <header className="welcome-bar">{brand}<div className="appbar-actions">{langButton}{themeButton}</div>{fileInputEl}</header>
         <main className="welcome">
           <div className="welcome-hero">
-            <span className="welcome-badge"><Icon name="sparkle" size={14} /> Panel web</span>
-            <h1>Tus entrenos y tu nutrición, en grande</h1>
-            <p className="muted">Progresión, récords, rutinas y comidas del día, cómodo en el móvil y en el ordenador.</p>
+            <span className="welcome-badge"><Icon name="sparkle" size={14} /> {tr('Panel web', 'Web dashboard')}</span>
+            <h1>{tr('Tus entrenos y tu nutrición, en grande', 'Your workouts and nutrition, on the big screen')}</h1>
+            <p className="muted">{tr('Progresión, récords, rutinas y comidas del día, cómodo en el móvil y en el ordenador.', 'Progress, records, routines and daily meals, comfortable on phone and computer.')}</p>
           </div>
           {error && <div className="error" role="alert">{error}</div>}
           {source === 'server' && loading ? (
             <div className="welcome-loading">
-              <Skeleton rows={2} label="Cargando tus datos del servidor" />
-              <p className="muted">Cargando tus datos del servidor…</p>
+              <Skeleton rows={2} label={tr('Cargando tus datos del servidor', 'Loading your data from the server')} />
+              <p className="muted">{tr('Cargando tus datos del servidor…', 'Loading your data from the server…')}</p>
             </div>
           ) : (
             <>
               {onServer && (
                 <form className="pair card" onSubmit={(e) => { e.preventDefault(); pair() }}>
                   <span className="pair-icon"><Icon name="link" size={22} /></span>
-                  <strong>Vincular con la app</strong>
-                  <span className="muted small">En la app: <strong>Perfil → Sincronización → Vincular panel web</strong></span>
+                  <strong>{tr('Vincular con la app', 'Pair with the app')}</strong>
+                  <span className="muted small">{tr('En la app: ', 'In the app: ')}<strong>{tr('Perfil → Sincronización → Vincular panel web', 'Profile → Sync → Link web panel')}</strong></span>
                   <div className="pair-row">
                     <input
                       className="code-input" value={code} onChange={(e) => setCode(e.target.value.toUpperCase())}
-                      placeholder="ABCD-EFGH" aria-label="Código de vinculación" autoComplete="off" maxLength={12}
+                      placeholder="ABCD-EFGH" aria-label={tr('Código de vinculación', 'Pairing code')} autoComplete="off" maxLength={12}
                     />
                     <button className="btn" type="submit" disabled={loading || code.replace(/[^A-Z0-9]/g, '').length < 8}>
-                      {loading ? 'Vinculando…' : 'Vincular'}
+                      {loading ? tr('Vinculando…', 'Pairing…') : tr('Vincular', 'Pair')}
                     </button>
                   </div>
                 </form>
               )}
               <p className="muted welcome-note">
-                {onServer ? 'O abre un archivo exportado: ' : 'En la app ve a '}
-                <strong>Perfil → Exportar datos → JSON</strong>, pasa el archivo al ordenador y ábrelo aquí.
-                El archivo se procesa en tu navegador, no se sube a ningún sitio.
+                {onServer ? tr('O abre un archivo exportado: ', 'Or open an exported file: ') : tr('En la app ve a ', 'In the app go to ')}
+                <strong>{tr('Perfil → Exportar datos → JSON', 'Profile → Export data → JSON')}</strong>{tr(', pasa el archivo al ordenador y ábrelo aquí. El archivo se procesa en tu navegador, no se sube a ningún sitio.', ', copy the file to your computer and open it here. The file is processed in your browser and is not uploaded anywhere.')}
               </p>
               <div className="dropzone" onClick={() => fileInput.current?.click()} role="button" tabIndex={0}
                 onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') fileInput.current?.click() }}>
                 <span className="dropzone-icon"><Icon name="upload" size={24} /></span>
-                <strong>Arrastra aquí el JSON</strong>
-                <span className="muted">o haz clic para elegirlo</span>
+                <strong>{tr('Arrastra aquí el JSON', 'Drop the JSON here')}</strong>
+                <span className="muted">{tr('o haz clic para elegirlo', 'or click to choose it')}</span>
               </div>
               <button className="btn ghost" onClick={() => { setState({ data: sampleExport(), source: 'demo' }); setError(null) }}>
-                <Icon name="sparkle" size={18} /> Ver con datos de ejemplo
+                <Icon name="sparkle" size={18} /> {tr('Ver con datos de ejemplo', 'View with sample data')}
               </button>
             </>
           )}
@@ -248,7 +254,7 @@ export default function App() {
 
       <aside className="sidebar">
         {brand}
-        <nav className="side-nav" aria-label="Secciones">
+        <nav className="side-nav" aria-label={tr('Secciones', 'Sections')}>
           {sections.map((s) => (
             <button key={s.key} className={s === current ? 'nav-item active' : 'nav-item'} aria-current={s === current ? 'page' : undefined}
               onClick={() => selectTab(s.tabs[0])}>
@@ -258,15 +264,18 @@ export default function App() {
         </nav>
         <div className="side-foot">
           <span className="source-pill"><span className={`dot ${source}`} />{info}</span>
+          <button className="nav-item" onClick={() => switchLang(source === 'demo')}>
+            <Icon name="sparkle" /><span>{tr('English', 'Español')}</span>
+          </button>
           <button className="nav-item" onClick={toggleTheme}>
-            <Icon name={isDark ? 'sun' : 'moon'} /><span>{isDark ? 'Tema claro' : 'Tema oscuro'}</span>
+            <Icon name={isDark ? 'sun' : 'moon'} /><span>{isDark ? tr('Tema claro', 'Light theme') : tr('Tema oscuro', 'Dark theme')}</span>
           </button>
         </div>
       </aside>
 
       <header className="appbar">
         {brand}
-        <div className="appbar-actions">{actions}{themeButton}</div>
+        <div className="appbar-actions">{actions}{langButton}{themeButton}</div>
       </header>
 
       <main className="main">
@@ -275,7 +284,7 @@ export default function App() {
             <h1>{current.label}</h1>
             <p className="muted">
               <span className="page-sub">{SUBTITLE[tab]}</span>
-              <span className="page-info"> · {info} · {data.workouts.length} entrenos</span>
+              <span className="page-info"> · {info} · {data.workouts.length} {tr('entrenos', 'workouts')}</span>
             </p>
           </div>
           <div className="page-actions">{actions}</div>
@@ -286,7 +295,7 @@ export default function App() {
         {(current.key === 'stats' || usesRange) && (
           <div className="toolbar">
             {current.key === 'stats' && (
-              <div className="segmented sub-tabs" role="tablist" aria-label="Estadísticas">
+              <div className="segmented sub-tabs" role="tablist" aria-label={tr('Estadísticas', 'Statistics')}>
                 {STATS_TABS.map((t) => (
                   <button key={t.key} role="tab" aria-selected={tab === t.key} className={tab === t.key ? 'seg active' : 'seg'} onClick={() => selectTab(t.key)}>
                     {t.label}
@@ -295,7 +304,7 @@ export default function App() {
               </div>
             )}
             {usesRange && (
-              <div className="segmented range" role="radiogroup" aria-label="Rango de fechas">
+              <div className="segmented range" role="radiogroup" aria-label={tr('Rango de fechas', 'Date range')}>
                 {RANGES.map((r) => (
                   <button key={r.key} role="radio" aria-checked={range === r.key} className={range === r.key ? 'seg active' : 'seg'} onClick={() => setRange(r.key)}>
                     {r.label}
@@ -316,11 +325,11 @@ export default function App() {
           {tab === 'routines' && <Routines routines={data.routines} />}
           {tab === 'nutrition' && (token
             ? <Nutrition token={token} onUnauthorized={lostAccess} />
-            : <div className="empty big">La nutrición se guarda en tu servidor: vincula el panel con la app para usarla.</div>)}
+            : <div className="empty big">{tr('La nutrición se guarda en tu servidor: vincula el panel con la app para usarla.', 'Nutrition is stored on your server: pair the dashboard with the app to use it.')}</div>)}
         </div>
       </main>
 
-      <nav className="bottom-nav" aria-label="Secciones">
+      <nav className="bottom-nav" aria-label={tr('Secciones', 'Sections')}>
         {sections.map((s) => (
           <button key={s.key} className={s === current ? 'bn-item active' : 'bn-item'} aria-current={s === current ? 'page' : undefined}
             onClick={() => selectTab(s.tabs[0])}>
