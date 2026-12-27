@@ -1,5 +1,6 @@
 package com.gymflow.sync
 
+import com.gymflow.tr
 import com.gymflow.synccore.PullResponse
 import com.gymflow.synccore.PushChange
 import com.gymflow.synccore.PushRequest
