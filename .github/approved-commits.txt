@@ -5,3 +5,4 @@
 #
 # Ejemplo (NO es una aprobación):
 # 0000000000000000000000000000000000000000  descripción del commit revisado
+82028f3e5d3d5346291a2d4e2da9407fd18ed927  GymFlow 1.2 (English)
